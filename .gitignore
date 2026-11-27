@@ -9,3 +9,5 @@ reports/
 *.tsbuildinfo
 next-env.d.ts
 .DS_Store
+dev/local-stack/.env
+dev/local-stack/out/
