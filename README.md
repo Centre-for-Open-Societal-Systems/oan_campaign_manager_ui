@@ -4,8 +4,8 @@ The Campaign Manager portal of the OAN Campaigns app. The backend is the Frappe 
 `oan_campaigns` (its REST API under `/api/v1`); this repository is its web front end. The
 screens follow the Figma file "Campaign Manager" (English and Amharic).
 
-Status: **not released.** This version has the frame of every screen (navigation, top bar,
-language switch, sign-in, roles) and an empty Home. The screens come in the next changes.
+Status: **not released.** Every screen of the Figma design is built against the OAN Campaigns
+API, in English and Amharic.
 
 Next.js 16 (standalone server) with its own small server under `/api`, Tailwind v4,
 `next-intl` (English, Amharic), lucide, Geist and Noto Sans Ethiopic.
@@ -42,6 +42,11 @@ built-in sample answers are served. The sample mode is ignored in production bui
 
 Checks (what CI runs): `bash ci/validate.sh` (lint, typecheck, unit tests, the API-types
 check, build). CI also builds the container image.
+
+## Deploy
+
+`Jenkinsfile`, the chart `helm/oan-campaigns-ui` and the values in `helm/environments/`; see
+`docs/deploy.md` for what to fill in and set up first.
 
 ## Configuration
 
