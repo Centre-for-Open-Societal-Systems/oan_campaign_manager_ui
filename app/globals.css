@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+/* Design tokens from the Figma "Campaign Manager" file (Blue Nile theme). */
+@theme {
+  --color-background: #f5f6f9;
+  --color-foreground: #151a2d;
+  --color-card: #ffffff;
+  --color-sidebar: #ffffff;
+  --color-border: #e4e7ee;
+  --color-muted: #f0f2f6;
+  --color-muted-foreground: #696f80;
+  --color-primary: #3654b4;
+  --color-primary-foreground: #ffffff;
+  --color-primary-text: #26398a;
+  --color-secondary: #e9edfb;
+  --color-highlight: #f0643c;
+  --color-highlight-tint: #fde9e2;
+  --color-accent-tint: #fef2e4;
+  --color-success: #2c8f60;
+  --color-warning: #d98d2b;
+  --color-destructive: #cc4a42;
+  --color-chart-1: #3654b4;
+  --color-chart-3: #7f98e6;
+  --color-chart-4: #9ca2b2;
+  --radius-md: 7px;
+  --radius-lg: 8px;
+  --font-sans: "Geist", "Noto Sans Ethiopic", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Amharic screens use Noto Sans Ethiopic first, as the Figma Amharic frames do. */
+html[lang="am"] {
+  --font-sans: "Noto Sans Ethiopic", "Geist", ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+}
