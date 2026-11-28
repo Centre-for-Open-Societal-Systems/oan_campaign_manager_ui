@@ -14,6 +14,7 @@
     "forbidden_body",
     "forbidden_title",
     "loading",
+    "master_data_token",
     "mock_mode",
     "no_campaigns_yet",
     "no_notifications",

@@ -216,5 +216,6 @@
   "rejected_reason_label": "Rejected:",
   "confirm_cancel": "Cancel this campaign? It cannot be restarted.",
   "confirm_delete": "Delete this draft? This cannot be undone.",
-  "unsaved": "Unsaved changes"
+  "unsaved": "Unsaved changes",
+  "master_data_token": "Master data token"
 }
