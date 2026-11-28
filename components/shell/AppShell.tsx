@@ -3,10 +3,11 @@
 // language switch, notifications, the user and sign out. Settings shows only to a
 // System Manager, the one role the backend lets change them.
 import Link from "next/link"
-import { Bell, LogOut, Megaphone, FileText, BarChart3, Settings } from "lucide-react"
+import { LogOut, Megaphone, FileText, BarChart3, Settings } from "lucide-react"
 import { getTranslations } from "next-intl/server"
 import type { SessionUser } from "@/server/auth/session"
 import { LanguageSwitch } from "./LanguageSwitch"
+import { Notifications } from "./Notifications"
 
 const ROLE_KEY = {
   "Campaign Manager": "role_campaign_manager",
@@ -45,18 +46,19 @@ export async function AppShell({ user, mock, children }: { user: SessionUser; mo
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex items-center gap-4 border-b border-border bg-card px-6 py-3">
-          <input
-            type="search"
-            aria-label={t("search_campaigns")}
-            placeholder={t("search_campaigns")}
-            className="w-80 rounded-md border border-border bg-background px-3 py-1.5 text-sm"
-          />
+          <form action="/" role="search">
+            <input
+              type="search"
+              name="q"
+              aria-label={t("search_campaigns")}
+              placeholder={t("search_campaigns")}
+              className="w-80 rounded-md border border-border bg-background px-3 py-1.5 text-sm"
+            />
+          </form>
           {mock && <span className="rounded-full bg-accent-tint px-3 py-1 text-xs text-warning">{t("mock_mode")}</span>}
           <div className="ml-auto flex items-center gap-4">
             <LanguageSwitch />
-            <button type="button" aria-label={t("notifications")} className="text-muted-foreground">
-              <Bell size={18} aria-hidden />
-            </button>
+            <Notifications />
             <div className="flex items-center gap-2">
               <span className="flex h-8 w-8 items-center justify-center rounded-full bg-secondary text-xs font-semibold text-primary-text">
                 {initials(user.name)}

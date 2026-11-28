@@ -276,6 +276,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/campaign-statistics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Home analytics
+         * @description For the campaigns and areas filtered on Home (the same filters as the list): active campaigns (Running), SMS parts delivered this month, failure rate (failed / queued), new bot links (invitation campaigns only), the delivery breakdown, retries, failures by gateway code and the last 14 days of queued and delivered SMS. Area filters keep only the woredas inside them.
+         */
+        get: operations["get_api_v1_campaign_statistics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/campaign-templates": {
         parameters: {
             query?: never;
@@ -362,6 +382,26 @@ export interface paths {
          * @description Approved once; it can then be picked.
          */
         post: operations["post_api_v1_campaign_templates_name_approve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/campaign-templates/{name}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reject a template
+         * @description A submitted template goes back to Draft.
+         */
+        post: operations["post_api_v1_campaign_templates_name_reject"];
         delete?: never;
         options?: never;
         head?: never;
@@ -834,6 +874,12 @@ export interface operations {
                 sponsor?: string | null;
                 /** @description Only campaigns the caller made */
                 mine?: boolean;
+                /** @description Campaigns with a woreda in this region */
+                region?: string | null;
+                /** @description Zone codes, comma separated */
+                zones?: string | null;
+                /** @description Woreda codes, comma separated */
+                woredas?: string | null;
             };
             header?: never;
             path?: never;
@@ -1939,6 +1985,83 @@ export interface operations {
             };
         };
     };
+    get_api_v1_campaign_statistics: {
+        parameters: {
+            query?: {
+                search?: string | null;
+                /** @description One status or several, comma separated */
+                status?: string | null;
+                purpose?: string | null;
+                audience?: string | null;
+                sponsor?: string | null;
+                region?: string | null;
+                /** @description Zone codes, comma separated */
+                zones?: string | null;
+                /** @description Woreda codes, comma separated */
+                woredas?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description Validation or Bad Input Error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StandardErrorResponse"];
+                };
+            };
+            /** @description Unauthorized / Authentication Required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StandardErrorResponse"];
+                };
+            };
+            /** @description Forbidden / Insufficient Role Scope */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StandardErrorResponse"];
+                };
+            };
+            /** @description Resource Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StandardErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StandardErrorResponse"];
+                };
+            };
+        };
+    };
     get_api_v1_campaign_templates: {
         parameters: {
             query?: {
@@ -2358,6 +2481,74 @@ export interface operations {
         };
     };
     post_api_v1_campaign_templates_name_approve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Name identifier */
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description Validation or Bad Input Error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StandardErrorResponse"];
+                };
+            };
+            /** @description Unauthorized / Authentication Required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StandardErrorResponse"];
+                };
+            };
+            /** @description Forbidden / Insufficient Role Scope */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StandardErrorResponse"];
+                };
+            };
+            /** @description Resource Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StandardErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StandardErrorResponse"];
+                };
+            };
+        };
+    };
+    post_api_v1_campaign_templates_name_reject: {
         parameters: {
             query?: never;
             header?: never;

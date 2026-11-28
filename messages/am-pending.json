@@ -1,15 +1,4 @@
 {
-  "_note": "Shown in English until an Amharic text is agreed. These texts are not Figma variables yet. Remove a key here when it is added to am.json.",
-  "keys": [
-    "forbidden_body",
-    "forbidden_title",
-    "language",
-    "mock_mode",
-    "no_campaigns_yet",
-    "notifications",
-    "role_campaign_approver",
-    "role_campaign_viewer",
-    "role_system_manager",
-    "sign_out"
-  ]
+  "_note": "Shown in English until an Amharic text is agreed. Source of the Amharic: the translation sheet OAN Campaign Manager — i18n (English to Amharic). Remove a key here when it is added to am.json.",
+  "keys": []
 }
