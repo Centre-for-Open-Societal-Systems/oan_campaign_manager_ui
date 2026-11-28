@@ -16,6 +16,8 @@ export type CampaignSummary = {
   sponsor: string | null
   maker: string
   start_time: string | null
+  /** When it was approved; without a start time it starts at the first wave run after that. */
+  approved_on: string | null
   modified: string
   totals: DeliveryTotals
   zones: number

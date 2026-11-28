@@ -1,5 +1,5 @@
-// Numbers, dates and CSV for the screens. Dates show in Addis Ababa time. In Amharic the
-// day is shown in the Ethiopian calendar, as the Figma Amharic screens do.
+// Numbers, dates and CSV for the screens. Dates show in Addis Ababa time. In Amharic a day is
+// shown in the Ethiopian calendar, as the Figma Amharic screens do; billing months stay Gregorian.
 
 export function number(value: number | null | undefined, locale: string): string {
   return new Intl.NumberFormat(locale === "am" ? "am-ET" : "en-GB").format(value ?? 0)
@@ -18,10 +18,13 @@ export function date(value: string | null | undefined, locale: string, withTime 
   return new Intl.DateTimeFormat(tag, options).format(new Date(value))
 }
 
+/** A billing month (YYYY-MM). Usage is counted per Gregorian month, so the label stays in the
+ * Gregorian calendar in both languages (in Amharic with Amharic month names); an Ethiopian month
+ * name would cover different days than the figures. */
 export function month(value: string | null | undefined, locale: string): string {
   if (!value) return ""
   const [y, m] = value.split("-").map(Number)
-  const tag = locale === "am" ? "am-ET-u-ca-ethiopic" : "en-GB"
+  const tag = locale === "am" ? "am-ET-u-ca-gregory" : "en-GB"
   return new Intl.DateTimeFormat(tag, { month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(y, (m || 1) - 1, 15)))
 }
 

@@ -7,7 +7,7 @@ import { useEffect, useMemo, useState } from "react"
 import { useLocale, useTranslations } from "next-intl"
 import { Download, Link2, Megaphone, Send, TriangleAlert } from "lucide-react"
 import { api } from "@/lib/api/client"
-import { STATUSES, type CampaignList, type CampaignStatus, type Overview } from "@/lib/api/types"
+import { STATUSES, type CampaignList, type CampaignStatus, type CampaignSummary, type Overview } from "@/lib/api/types"
 import { date, downloadCsv, number, percent } from "@/lib/format"
 import { useAreas } from "@/lib/useAreas"
 import { Bar, Button, Card, Chip, ErrorNote, LabelledSelect, StatusBadge } from "@/components/ui/primitives"
@@ -157,7 +157,7 @@ export function HomeView({ canCreate }: { canCreate: boolean }) {
                     {number(c.totals.delivered, locale)} / {number(c.totals.targeted, locale)}
                   </div>
                 </td>
-                <td className="px-4 py-3 text-muted-foreground">{c.start_time ? date(c.start_time, locale) : t("not_started")}</td>
+                <td className="px-4 py-3 text-muted-foreground">{startLabel(c, locale, t("not_started"))}</td>
               </tr>
             ))}
             {list && list.campaigns.length === 0 && (
@@ -227,6 +227,15 @@ export function HomeView({ canCreate }: { canCreate: boolean }) {
       </div>
     </div>
   )
+}
+
+/** Start date for the table: the set start time; else, once the campaign has run, its approval
+ * (it starts at the first wave run after it); "Not started" only before it runs. */
+export function startLabel(c: Pick<CampaignSummary, "status" | "start_time" | "approved_on">, locale: string, notStarted: string): string {
+  if (c.start_time) return date(c.start_time, locale)
+  if (["Running", "Paused", "Completed"].includes(c.status) && c.approved_on) return date(c.approved_on, locale)
+  if (c.status === "Cancelled") return "—"
+  return notStarted
 }
 
 function Kpi({ icon, label, value, note }: { icon: React.ReactNode; label: string; value: string; note: string }) {
