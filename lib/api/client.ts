@@ -38,6 +38,14 @@ export async function api<T>(
     body: init.body === undefined ? undefined : JSON.stringify(init.body),
     credentials: "same-origin",
   })
+  if (res.status === 401) {
+    // The sign-in has ended (for example an expired token): sign in again and come back here.
+    const back = `${window.location.pathname}${window.location.search}`
+    // A full page load on purpose: /api/auth/login is a server route that redirects to the IAM.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.assign(`/api/auth/login?returnTo=${encodeURIComponent(back)}`)
+    throw new ApiError(401, "AUTHENTICATION_ERROR", "Not signed in")
+  }
   const body = (await res.json().catch(() => ({ status: "error", message: res.statusText }))) as Envelope<T>
   if (!res.ok || body.status === "error") throw new ApiError(res.status, body.code ?? "GENERIC_ERROR", body.message, body.details)
   return body

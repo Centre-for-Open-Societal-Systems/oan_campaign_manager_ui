@@ -1,33 +1,4 @@
 {
-  "_note": "Shown in English until an Amharic text is agreed. Not in the Figma variables nor the translation sheet (OAN Campaign Manager — i18n). Remove a key here when it is added to am.json.",
-  "keys": [
-    "campaign_rejected",
-    "cancel_campaign",
-    "close",
-    "confirm_cancel",
-    "confirm_delete",
-    "delete",
-    "error_try_again",
-    "forbidden_body",
-    "forbidden_title",
-    "loading",
-    "master_data_token",
-    "mock_mode",
-    "no_campaigns_yet",
-    "no_notifications",
-    "not_set",
-    "read_only_settings",
-    "rejected",
-    "rejected_reason_label",
-    "review",
-    "role_campaign_approver",
-    "role_campaign_viewer",
-    "role_system_manager",
-    "saved",
-    "saving",
-    "secret_keep_hint",
-    "set",
-    "statistics",
-    "unsaved"
-  ]
+  "_note": "Shown in English until an Amharic text is agreed. Source of the Amharic: the translation sheet OAN Campaign Manager — i18n (English to Amharic). Remove a key here when it is added to am.json.",
+  "keys": []
 }

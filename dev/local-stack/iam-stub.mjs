@@ -42,6 +42,16 @@ const cookie = (req, name) =>
 const escape = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c])
 const safeReturn = v => (v && /^https?:\/\/localhost(:\d+)?\//.test(v) ? v : "http://localhost:3410/")
 
+/** The token's own expiry (the "exp" claim); the signature is the backend's to check. */
+function expired(token) {
+  try {
+    const payload = JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString("utf8"))
+    return typeof payload.exp === "number" && payload.exp * 1000 <= Date.now()
+  } catch {
+    return true
+  }
+}
+
 async function body(req) {
   let data = ""
   for await (const chunk of req) data += chunk
@@ -96,6 +106,10 @@ const server = createServer(async (req, res) => {
     if (url.pathname === "/auth/get_user_profile") {
       const token = (req.headers.authorization ?? "").replace(/^Bearer /, "") || cookie(req, "X-Access-Token")
       const profile = token && profiles.get(token)
+      if (profile && expired(token)) {
+        profiles.delete(token) // as the real IAM: an expired token is no session
+        return json(res, 401, { error: "Session expired" })
+      }
       return profile ? json(res, 200, profile) : json(res, 401, { error: "Not signed in" })
     }
 
