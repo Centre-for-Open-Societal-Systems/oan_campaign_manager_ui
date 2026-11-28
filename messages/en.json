@@ -186,13 +186,13 @@
   "role_campaign_viewer": "Campaign Viewer",
   "role_system_manager": "System Manager",
   "no_campaigns_yet": "No campaigns yet",
-  "nothing_matches": "Nothing matches these filters",
+  "nothing_matches": "Nothing matches these filters.",
   "forbidden_title": "No access to the campaign portal",
   "forbidden_body": "Your account has no campaign role. Ask an OAN administrator for Campaign Manager, Campaign Approver or Campaign Viewer.",
   "mock_mode": "Sample data (no backend)",
-  "waiting_for_approval": "Waiting for your approval",
+  "waiting_for_approval": "Waiting for approval",
   "started_sending": "Started sending",
-  "campaign_paused": "Campaign paused",
+  "campaign_paused": "Campaign paused. SMS already queued will still go.",
   "campaign_rejected": "Campaign rejected",
   "no_notifications": "No notifications",
   "open": "Open",
@@ -217,5 +217,6 @@
   "confirm_cancel": "Cancel this campaign? It cannot be restarted.",
   "confirm_delete": "Delete this draft? This cannot be undone.",
   "unsaved": "Unsaved changes",
-  "master_data_token": "Master data token"
+  "master_data_token": "Master data token",
+  "done": "Done"
 }

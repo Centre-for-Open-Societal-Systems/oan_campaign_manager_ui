@@ -429,7 +429,7 @@ export function CampaignPage({ name, canCreate, isApprover }: { name: string | n
                       <td className="py-2">{p.zone_name ?? p.zone}</td>
                       <td className="py-2">{p.region_name ?? p.region}</td>
                       <td className="py-2">{p.estimated_people === null ? <span className="text-muted-foreground">{t("not_available")}</span> : number(p.estimated_people, locale)}</td>
-                      <td className="py-2"><span className={`rounded px-2 py-0.5 text-xs ${p.state === "Sending" ? "bg-secondary text-primary-text" : "bg-muted text-muted-foreground"}`}>{t(p.state === "Sending" ? "sending" : p.state === "Done" ? "completed" : "waiting")}</span></td>
+                      <td className="py-2"><span className={`rounded px-2 py-0.5 text-xs ${p.state === "Sending" ? "bg-secondary text-primary-text" : "bg-muted text-muted-foreground"}`}>{t(p.state === "Sending" ? "sending" : p.state === "Done" ? "done" : "waiting")}</span></td>
                     </tr>
                   ))}
                 </tbody>

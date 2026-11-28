@@ -71,12 +71,12 @@ if not frappe.db.exists("Campaign Sponsor", "ATI (test)"):
 	frappe.get_doc({"doctype": "Campaign Sponsor", "sponsor_name": "ATI (test)"}).insert(ignore_permissions=True)
 
 EN = "Join OAN AgriBot for updates from ATI and the Ministry of Agriculture: agronomy, weather alerts and news. {bot_link}"
-AM = "ለግብርና ምክር እና የአየር ሁኔታ መረጃ የOAN AgriBotን ይቀላቀሉ። {bot_link}"
+AM = "ከATI እና ከግብርና ሚኒስቴር የሚወጡ መረጃዎችን ለማግኘት የOAN AgriBot ን ይቀላቀሉ፤ የግብርና፣ የአየር ሁኔታ ማስጠንቀቂያዎች እና ዜናዎች። {bot_link}"  # translation sheet, sample/invite_sms (validated)
 
 # Templates: approved ones for the editor's saved texts, one waiting for approval.
 for name, language, text, state in (
 	("OAN AgriBot invitation (standard)", "English", EN, "approve"),
-	("OAN AgriBot invitation (Amharic)", "Amharic", AM, "approve"),
+	("የOAN AgriBot ግብዣ (መደበኛ)", "Amharic", AM, "approve"),
 	("Staff onboarding (standard)", "English", "Welcome to OAN AgriBot for staff. {bot_link}", "submit"),
 ):
 	if frappe.db.exists("Campaign Template", name):

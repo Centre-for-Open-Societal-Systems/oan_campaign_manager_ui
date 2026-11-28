@@ -178,5 +178,17 @@
   "service_account": "የአገልግሎት መለያ",
   "token_url": "የቶከን ዩአርኤል",
   "client_id": "የደንበኛ መታወቂያ",
-  "client_secret": "የደንበኛ ሚስጥር"
+  "client_secret": "የደንበኛ ሚስጥር",
+  "open": "ክፈት",
+  "duplicate": "አባዛ",
+  "pause": "ለአፍታ አቁም",
+  "resume": "ቀጥል",
+  "edit": "አርትዕ",
+  "notifications": "ማሳወቂያዎች",
+  "waiting_for_approval": "ማጽደቅን በመጠባበቅ ላይ",
+  "started_sending": "መላክ ጀምሯል",
+  "sign_out": "ውጣ",
+  "nothing_matches": "ከእነዚህ ማጣሪያዎች ጋር የሚዛመድ ምንም ነገር የለም።",
+  "campaign_paused": "ዘመቻው ቆሟል። አስቀድሞ ወረፋ የተያዘለት ኤስኤምኤስ አሁንም ይላካል።",
+  "done": "ተጠናቅቋል"
 }
