@@ -1,6 +1,6 @@
 # Test users and sample data for the local stack. Run once by backend-setup.sh inside a
 # connected Frappe site (frappe.init + frappe.connect). Test data only: area codes start
-# with XT, hosts are example.invalid, there are no phone numbers. Safe to run again.
+# with XL, hosts are example.invalid, there are no phone numbers. Safe to run again.
 import frappe
 from frappe.utils import add_days, getdate, now_datetime
 
@@ -33,24 +33,24 @@ for email, (first, last, roles) in USERS.items():
 	user = frappe.get_doc("User", email)
 	user.add_roles(*roles)
 
-# Areas: two regions, four zones, eight woredas (fake XT codes).
+# Areas: two regions, four zones, eight woredas (fake XL codes, apart from the XT codes the backend tests use).
 TREE = {
-	"Region": [Unit("XT04", "Oromia", None, True), Unit("XT03", "Amhara", None, True)],
+	"Region": [Unit("XL04", "Oromia", None, True), Unit("XL03", "Amhara", None, True)],
 	"Zone": [
-		Unit("XT0401", "West Shewa", "XT04", True),
-		Unit("XT0402", "East Shewa", "XT04", True),
-		Unit("XT0403", "Arsi", "XT04", True),
-		Unit("XT0301", "North Gondar", "XT03", True),
+		Unit("XL0401", "West Shewa", "XL04", True),
+		Unit("XL0402", "East Shewa", "XL04", True),
+		Unit("XL0403", "Arsi", "XL04", True),
+		Unit("XL0301", "North Gondar", "XL03", True),
 	],
 	"Woreda": [
-		Unit("XT040101", "Bako Tibe", "XT0401", True),
-		Unit("XT040102", "Ambo Zuria", "XT0401", True),
-		Unit("XT040201", "Ada'a", "XT0402", True),
-		Unit("XT040202", "Lume", "XT0402", True),
-		Unit("XT040301", "Tiyo", "XT0403", True),
-		Unit("XT030101", "Dabat", "XT0301", True),
-		Unit("XT030102", "Debark", "XT0301", True),
-		Unit("XT030103", "Wegera", "XT0301", True),
+		Unit("XL040101", "Bako Tibe", "XL0401", True),
+		Unit("XL040102", "Ambo Zuria", "XL0401", True),
+		Unit("XL040201", "Ada'a", "XL0402", True),
+		Unit("XL040202", "Lume", "XL0402", True),
+		Unit("XL040301", "Tiyo", "XL0403", True),
+		Unit("XL030101", "Dabat", "XL0301", True),
+		Unit("XL030102", "Debark", "XL0301", True),
+		Unit("XL030103", "Wegera", "XL0301", True),
 	],
 }
 
@@ -171,13 +171,13 @@ def numbers(doc, per_woreda):
 			).insert(ignore_permissions=True)
 
 
-running = campaign("Farmer invitation, Oromia wave 1", zones=["XT0401"], woredas=["XT040201"], to="Running")
+running = campaign("Farmer invitation, Oromia wave 1", zones=["XL0401"], woredas=["XL040201"], to="Running")
 numbers(running, 1200)
-paused = campaign("Fertiliser voucher announcement", zones=["XT0402"], purpose="Announcement", to="Paused")
+paused = campaign("Fertiliser voucher announcement", zones=["XL0402"], purpose="Announcement", to="Paused")
 numbers(paused, 800)
-done = campaign("Harvest season reminder", zones=["XT0301"], purpose="Announcement", to="Completed")
+done = campaign("Harvest season reminder", zones=["XL0301"], purpose="Announcement", to="Completed")
 numbers(done, 1500)
-campaign("Farmer invitation, Amhara wave 1", zones=["XT0301"], to="Approved")
-campaign("Participant invitation, Arsi", zones=["XT0403"], audience="Participants", to="Submitted")
-campaign("Farmer invitation, Arsi wave 2", woredas=["XT040301"])
+campaign("Farmer invitation, Amhara wave 1", zones=["XL0301"], to="Approved")
+campaign("Participant invitation, Arsi", zones=["XL0403"], audience="Participants", to="Submitted")
+campaign("Farmer invitation, Arsi wave 2", woredas=["XL040301"])
 print("seed done")
