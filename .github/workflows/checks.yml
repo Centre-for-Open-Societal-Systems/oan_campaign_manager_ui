@@ -41,3 +41,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker build -f Dockerfile -t oan-campaigns-ui:ci .
+
+  helm:
+    name: Helm chart
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+      - name: Lint and render with each environment's values
+        run: |
+          for env in dev staging; do
+            helm lint helm/oan-campaigns-ui -f helm/environments/$env/oan-campaigns-ui.yaml --set image.tag=ci
+            helm template campaigns helm/oan-campaigns-ui -n campaigns -f helm/environments/$env/oan-campaigns-ui.yaml --set image.tag=ci > /dev/null
+          done
+

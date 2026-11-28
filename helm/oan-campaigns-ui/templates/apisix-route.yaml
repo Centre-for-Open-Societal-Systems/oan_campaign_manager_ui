@@ -1,0 +1,20 @@
+{{- if .Values.apisixRoute.enabled }}
+apiVersion: apisix.apache.org/v2
+kind: ApisixRoute
+metadata:
+  name: {{ include "ui.name" . }}
+  labels:
+    {{- include "ui.labels" . | nindent 4 }}
+spec:
+  ingressClassName: {{ .Values.apisixRoute.ingressClassName | quote }}
+  http:
+  - name: portal
+    match:
+      hosts:
+      - {{ required "apisixRoute.host is required" .Values.apisixRoute.host | quote }}
+      paths:
+      - /*
+    backends:
+    - serviceName: {{ include "ui.name" . }}
+      servicePort: {{ .Values.service.port }}
+{{- end }}

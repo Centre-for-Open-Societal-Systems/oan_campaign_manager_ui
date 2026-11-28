@@ -1,0 +1,20 @@
+# Values for the oan-campaigns-ui chart in the dev environment (release `campaigns`,
+# namespace `campaigns`, next to the backend). Fill in: every value marked "Fill in"
+# (docs/deploy.md). Hosts are examples until then.
+
+image:
+  # Fill in: the registry repository the Jenkinsfile pushes to.
+  repository: registry.example.invalid/oan/oan-campaigns-ui
+
+env:
+  # Fill in: the backend site name (frappe.jobs.createSite.siteName of oan-campaigns-service).
+  CAMPAIGNS_SITE_NAME: campaigns-service.dev.example.invalid
+  # Fill in: this portal's public origin, the registry IAM and its cookie domain.
+  PUBLIC_URL: https://campaigns.dev.example.invalid
+  IAM_URL: https://staff-iam.dev.example.invalid
+  COOKIE_DOMAIN: dev.example.invalid
+  STAFF_PORTAL_URL: https://staff.dev.example.invalid
+
+apisixRoute:
+  # Fill in: the portal's public host (the host of PUBLIC_URL).
+  host: campaigns.dev.example.invalid
