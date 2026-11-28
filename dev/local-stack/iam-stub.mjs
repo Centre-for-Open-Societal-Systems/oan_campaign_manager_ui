@@ -72,7 +72,7 @@ const server = createServer(async (req, res) => {
       const answer = await fetch(`${BACKEND}/api/v1/auth/login`, {
         method: "POST",
         headers: { "content-type": "application/json", accept: "application/json", "x-frappe-site-name": SITE },
-        body: JSON.stringify({ usr, password: PASSWORD() }),
+        body: JSON.stringify({ usr, pwd: PASSWORD() }),
       })
       const result = await answer.json().catch(() => ({}))
       const data = result.data ?? result

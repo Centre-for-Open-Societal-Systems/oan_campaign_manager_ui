@@ -18,6 +18,7 @@ const ALLOWED_ROOTS = new Set([
   "campaign-notifications",
   "campaign-usage",
   "campaign-settings",
+  "campaign-statistics",
 ])
 const METHODS = new Set(["GET", "POST", "PATCH", "PUT", "DELETE"])
 const SAFE_METHODS = new Set(["GET"])
