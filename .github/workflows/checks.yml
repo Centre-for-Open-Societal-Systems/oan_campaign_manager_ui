@@ -2,8 +2,9 @@ name: Checks
 
 on:
   pull_request:
+    branches: [main, develop]
   push:
-    branches: [main]
+    branches: [main, develop]
 
 permissions:
   contents: read
@@ -26,6 +27,7 @@ jobs:
           node-version: "24"
           cache: npm
       - run: npm ci --no-audit --no-fund
+      - run: npm audit --audit-level=high
       - run: bash ci/validate.sh
       - if: always()
         uses: actions/upload-artifact@v4
@@ -33,6 +35,20 @@ jobs:
           name: test-report
           path: reports/tests.xml
           if-no-files-found: ignore
+
+  sast:
+    name: Semgrep SAST
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run Semgrep SAST Scan
+        uses: semgrep/semgrep-action@v1
+        with:
+          config: >-
+            p/typescript
+            p/react
+            p/secrets
 
   image:
     name: Container image
@@ -55,4 +71,3 @@ jobs:
             helm lint helm/oan-campaigns-ui -f helm/environments/$env/oan-campaigns-ui.yaml --set image.tag=ci
             helm template campaigns helm/oan-campaigns-ui -n campaigns -f helm/environments/$env/oan-campaigns-ui.yaml --set image.tag=ci > /dev/null
           done
-
