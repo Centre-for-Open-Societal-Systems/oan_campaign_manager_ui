@@ -532,26 +532,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/campaign-notifications": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Notifications
-         * @description For the bell, newest first, from the last 30 days: `waiting_for_approval` (Campaign Approvers: campaigns made by someone else), and for the maker `started_sending`, `campaign_paused` and `campaign_rejected`. Built from the campaigns' current state; nothing is stored.
-         */
-        get: operations["get_api_v1_campaign_notifications"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/campaign-usage": {
         parameters: {
             query?: never;
@@ -678,20 +658,15 @@ export interface components {
              */
             sending_to: string | null;
             /**
-             * @description Region filter (not a pick)
              * @default null
+             * @enum {string|null}
              */
-            area_region: string | null;
+            target_level: "Woreda" | "Zone" | "Region" | null;
             /**
-             * @description Zone codes picked
+             * @description Area codes picked (Regions, Zones, or Woredas)
              * @default null
              */
-            area_zones: string[] | null;
-            /**
-             * @description Woreda codes picked
-             * @default null
-             */
-            area_woredas: string[] | null;
+            areas: string[] | null;
         };
         UpdateCampaign: {
             /** @default null */
@@ -741,20 +716,15 @@ export interface components {
              */
             sending_to: string | null;
             /**
-             * @description Region filter (not a pick)
              * @default null
+             * @enum {string|null}
              */
-            area_region: string | null;
+            target_level: "Woreda" | "Zone" | "Region" | null;
             /**
-             * @description Zone codes picked
+             * @description Area codes picked (Regions, Zones, or Woredas)
              * @default null
              */
-            area_zones: string[] | null;
-            /**
-             * @description Woreda codes picked
-             * @default null
-             */
-            area_woredas: string[] | null;
+            areas: string[] | null;
         };
         RejectCampaign: {
             reason: string;
@@ -3030,71 +3000,6 @@ export interface operations {
                 "application/json": components["schemas"]["MessagePair"];
             };
         };
-        responses: {
-            /** @description Success */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": string;
-                };
-            };
-            /** @description Validation or Bad Input Error */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StandardErrorResponse"];
-                };
-            };
-            /** @description Unauthorized / Authentication Required */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StandardErrorResponse"];
-                };
-            };
-            /** @description Forbidden / Insufficient Role Scope */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StandardErrorResponse"];
-                };
-            };
-            /** @description Resource Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StandardErrorResponse"];
-                };
-            };
-            /** @description Internal Server Error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StandardErrorResponse"];
-                };
-            };
-        };
-    };
-    get_api_v1_campaign_notifications: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
         responses: {
             /** @description Success */
             200: {

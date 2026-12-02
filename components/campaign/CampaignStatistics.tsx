@@ -8,7 +8,7 @@ import { Card } from "@/components/ui/primitives"
 
 type Stats = {
   columns: string[]
-  rows: (Record<string, number | string> & { woreda_code: string; woreda: string })[]
+  rows: (Record<string, number | string> & { area_code: string; woreda: string })[]
   totals: Record<string, number>
   failures: { failure_code: string; provider_status: string; count: number }[]
 }
@@ -36,7 +36,7 @@ export function CampaignStatistics({ name }: { name: string }) {
           </thead>
           <tbody>
             {stats.rows.map(r => (
-              <tr key={r.woreda_code} className="border-t border-border">
+              <tr key={r.area_code} className="border-t border-border">
                 <td className="py-2 font-medium">{r.woreda}</td>
                 {columns.map(c => <td key={c} className="py-2 text-right">{number(Number(r[c] ?? 0), locale)}</td>)}
               </tr>

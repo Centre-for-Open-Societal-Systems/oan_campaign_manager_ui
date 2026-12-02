@@ -20,8 +20,7 @@ export type CampaignSummary = {
   approved_on: string | null
   modified: string
   totals: DeliveryTotals
-  zones: number
-  woredas: number
+  areas: number
 }
 
 export type CampaignList = { campaigns: CampaignSummary[]; status_counts: Record<CampaignStatus, number> }
@@ -37,14 +36,6 @@ export type Overview = {
 
 export type Area = { code: string; name: string; level: "Region" | "Zone" | "Woreda"; parent: string | null; active: boolean }
 
-export type Notification = {
-  kind: "waiting_for_approval" | "started_sending" | "campaign_paused" | "campaign_rejected"
-  campaign: string
-  campaign_name: string
-  at: string
-  reason?: string
-}
-
 export type MessageMeasure = {
   language: string
   text: string
@@ -59,8 +50,8 @@ export type MessageMeasure = {
 }
 
 export type PlanRow = {
-  woreda_code: string
-  woreda: string
+  area_code: string
+  area: string
   zone: string | null
   zone_name: string | null
   region: string | null
@@ -86,7 +77,7 @@ export type CampaignDetail = {
   daily_cap: number | null
   sending_from: string | null
   sending_to: string | null
-  areas: { region: string | null; zones: string[]; woredas: string[]; note: string | null; order_set_by_hand: boolean }
+  areas: { target_level: "Woreda" | "Zone" | "Region"; selected: string[]; note: string | null; order_set_by_hand: boolean }
   plan: PlanRow[]
   estimate: {
     woredas_in_plan: number

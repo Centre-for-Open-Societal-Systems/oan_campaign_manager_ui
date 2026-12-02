@@ -18,7 +18,6 @@ export function mockAnswer(method: string, segments: string[], search: string): 
   void search
   const [root, ...rest] = segments
   if (method === "GET" && root === "campaigns" && rest.length === 0) return envelope({ campaigns: [] }, EMPTY_PAGE)
-  if (method === "GET" && root === "campaign-notifications") return envelope({ notifications: [], days: 30 })
   if (method === "GET" && root === "campaign-templates" && rest.length === 0)
     return envelope({ templates: [] }, EMPTY_PAGE)
   return new Response(

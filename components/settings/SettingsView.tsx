@@ -32,7 +32,7 @@ export function SettingsView() {
     setBusy(true)
     setError(null)
     const body: Record<string, unknown> = {}
-    for (const key of ["bot_link", "time_zone", "beneficiary_base_url", "da_base_url", "master_data_url", "keycloak_token_url", "keycloak_client_id", "farmers_event_campaign", "staff_event_campaign", "participants_event_campaign"]) {
+    for (const key of ["bot_link", "bot_services_url", "time_zone", "beneficiary_base_url", "da_base_url", "master_data_url", "master_data_api", "area_code_format", "keycloak_token_url", "keycloak_client_id", "farmers_event_campaign", "staff_event_campaign", "participants_event_campaign"]) {
       body[key] = values[key] || null
     }
     for (const key of ["daily_cap", "batch_size", "scheduler_interval_minutes", "http_timeout_seconds"]) if (values[key]) body[key] = Number(values[key])
@@ -82,6 +82,7 @@ export function SettingsView() {
           <Card title={t("sending_section")} subtitle={t("campaign_default_note")}>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {input("bot_link", t("bot_link"))}
+              {input("bot_services_url", t("bot_services_url"))}
               {input("daily_cap", t("daily_cap_per_campaign"), "number")}
               {input("sending_from", t("from"), "time")}
               {input("sending_to", t("to"), "time")}
@@ -101,6 +102,18 @@ export function SettingsView() {
               {input("beneficiary_base_url", t("beneficiary_api_url"))}
               {input("da_base_url", t("da_backend_url"))}
               {input("master_data_url", t("master_data_url"))}
+              <Field label={t("master_data_api")}>
+                <select className={inputClass} value={text("master_data_api")} onChange={e => set("master_data_api", e.target.value)}>
+                  <option value="Public catalogue">Public catalogue</option>
+                  <option value="Geo API">Geo API</option>
+                </select>
+              </Field>
+              <Field label={t("area_code_format")}>
+                <select className={inputClass} value={text("area_code_format")} onChange={e => set("area_code_format", e.target.value)}>
+                  <option value="Bare P-code">Bare P-code</option>
+                  <option value="Level-prefixed unit id">Level-prefixed unit id</option>
+                </select>
+              </Field>
               {secret("master_data_token", t("master_data_token"))}
               {input("batch_size", t("batch_per_run"), "number")}
               {input("scheduler_interval_minutes", t("scheduler_interval"), "number")}
