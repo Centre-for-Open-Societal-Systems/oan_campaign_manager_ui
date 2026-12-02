@@ -1,0 +1,107 @@
+# Local stack to check the portal against the real OAN Campaigns backend.
+#   backend: a Frappe bench (Frappe v16, PostgreSQL 16, Redis 7) with oan_auth_service,
+#            oan_messaging_connector and oan_campaigns from plain clones on this machine;
+#   iam:     a stub of the registry IAM (sign-in, user profile, logout) for test users;
+#   ui:      this portal, built from the repository's Dockerfile.
+# Only the portal and the IAM stub are published, on loopback. Test data only.
+name: oan-campaigns-local
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/local/db_password
+    volumes:
+      - local-secrets:/run/local:ro
+    healthcheck:
+      test: [CMD, pg_isready, -U, postgres]
+      interval: 3s
+      retries: 40
+    depends_on:
+      secrets:
+        condition: service_completed_successfully
+
+  redis:
+    image: redis:7-alpine
+
+  # Writes throwaway passwords into a volume; nothing is printed.
+  secrets:
+    image: node:24-slim
+    command:
+      - node
+      - -e
+      - >-
+        const fs=require("fs"),c=require("crypto"),d="/run/local";
+        for (const f of ["db_password","admin_password","user_password"]) {
+          const p=d+"/"+f; if (!fs.existsSync(p)) fs.writeFileSync(p,c.randomBytes(18).toString("base64url"),{mode:0o644});
+        }
+    volumes:
+      - local-secrets:/run/local
+
+  # The bench user (uid 1000) owns the bench volume.
+  bench-volume:
+    image: node:24-slim
+    command: [chown, "1000:1000", /home/frappe/data]
+    volumes:
+      - bench:/home/frappe/data
+
+  backend:
+    image: frappe/bench@sha256:19654704d2c68545fd541ff251c83a9017edea5e15885fa63b7d893156188c3f  # Frappe v16 bench, Python 3.14
+    command: [bash, /local/backend-start.sh]
+    environment:
+      SITE: campaigns.example.invalid
+    volumes:
+      - ${CAMPAIGNS_DIR:?set CAMPAIGNS_DIR to a plain clone of oan_campaigns}:/source/oan_campaigns:ro
+      - ${CONNECTOR_DIR:?set CONNECTOR_DIR to a plain clone of oan_messaging_connector}:/source/oan_messaging_connector:ro
+      - ${AUTH_DIR:?set AUTH_DIR to a plain clone of oan_auth_service}:/source/oan_auth_service:ro
+      - .:/local:ro
+      - bench:/home/frappe/data
+      - local-secrets:/run/local:ro
+      - ./out:/local/out
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      bench-volume:
+        condition: service_completed_successfully
+    healthcheck:
+      test: [CMD, curl, -sf, -H, "Host: campaigns.example.invalid", http://127.0.0.1:8000/api/v1/campaigns/health]
+      interval: 10s
+      start_period: 30m
+      retries: 6
+
+  iam:
+    image: node:24-slim
+    command: [node, /local/iam-stub.mjs]
+    environment:
+      IAM_PUBLIC_URL: http://localhost:8410
+      BACKEND_URL: http://backend:8000
+      SITE: campaigns.example.invalid
+      CLIENT_ID: oan-campaigns-ui
+    volumes:
+      - .:/local:ro
+      - local-secrets:/run/local:ro
+    ports:
+      - 127.0.0.1:8410:8410
+
+  ui:
+    build:
+      context: ../..
+    environment:
+      PUBLIC_URL: http://localhost:3410
+      CAMPAIGNS_API_URL: http://backend:8000
+      CAMPAIGNS_SITE_NAME: campaigns.example.invalid
+      IAM_URL: http://iam:8410
+      LOGIN_PROVIDER_ID: "1"
+      CAMPAIGNS_CLIENT_ID: oan-campaigns-ui
+      PORT: "3410"
+    ports:
+      - 127.0.0.1:3410:3410
+    depends_on:
+      iam:
+        condition: service_started
+
+volumes:
+  bench:
+  local-secrets:
