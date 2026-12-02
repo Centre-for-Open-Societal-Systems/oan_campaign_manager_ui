@@ -144,24 +144,7 @@ pipeline {
       when { beforeAgent true; anyOf { branch 'develop'; branch 'staging' } }
       agent { label 'oan-ci-deploy' }
       steps {
-        sh '''#!/usr/bin/env bash
-          set -euo pipefail
-          url=$(grep -E '^[[:space:]]*PUBLIC_URL:' "helm/environments/${DEPLOY_ENV}/oan-campaigns-ui.yaml" | awk '{print $2}' | tr -d '"' | tr -d "'" || true)
-          if [[ -z "${url}" || "${url}" == *".example.invalid"* ]]; then
-            echo "Skipping HTTP verify: PUBLIC_URL is placeholder (${url:-empty})"
-            exit 0
-          fi
-          for i in $(seq 1 10); do
-            code=$(curl -s -o /dev/null -w "%{http_code}" -m 10 "${url}" || true)
-            echo "attempt $i: ${url} -> $code"
-            if [[ "$code" == "200" || "$code" == "307" || "$code" == "302" ]]; then
-              exit 0
-            fi
-            sleep 6
-          done
-          echo "campaigns-ui did not respond cleanly at ${url}"
-          exit 1
-        '''
+        sh 'bash ci/verify.sh'
       }
     }
 
