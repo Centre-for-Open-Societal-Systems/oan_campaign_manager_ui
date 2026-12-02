@@ -1,55 +1,24 @@
-// Which IAM login provider this portal signs users in with: LOGIN_PROVIDER_ID when set;
-// otherwise discovered once per process, the first provider whose IAM callback host lies
-// under COOKIE_DOMAIN (the one whose sign-in ends with session cookies this portal can
-// read). The same approach as the OAN Messaging console.
+// Starts an IAM login through the backend's oan_auth_service (/api/v1/auth/iam/login).
+// The portal knows no IAM URL or provider id; oan_auth_service picks the enabled
+// OAN IAM Service row and returns the identity provider redirect_url.
 import { config } from "../config"
 
-export async function startSignIn(providerId: string, redirectUri: string): Promise<string> {
-  const url = new URL(`${config.auth.iamUrl}/auth/start_authentication_transaction`)
-  url.searchParams.set("id", providerId)
-  url.searchParams.set("redirect_uri", redirectUri)
-  const res = await fetch(url, {
+export function backendHeaders(extra: Record<string, string> = {}): Record<string, string> {
+  const headers: Record<string, string> = { Accept: "application/json", ...extra }
+  if (config.campaignsApi.siteName) headers["x-frappe-site-name"] = config.campaignsApi.siteName
+  return headers
+}
+
+export async function startSignIn(redirectUri: string): Promise<string> {
+  const res = await fetch(`${config.campaignsApi.url}/api/v1/auth/iam/login`, {
     method: "POST",
-    headers: { Accept: "application/json" },
+    headers: backendHeaders({ "Content-Type": "application/json" }),
+    body: JSON.stringify({ return_url: redirectUri }),
     cache: "no-store",
     signal: AbortSignal.timeout(10_000),
   })
-  const data = (await res.json().catch(() => ({}))) as { redirectUrl?: string }
-  if (!res.ok || !data.redirectUrl) throw new Error(`IAM returned HTTP ${res.status}`)
-  return data.redirectUrl
-}
-
-export function hostUnder(host: string, domain: string): boolean {
-  const d = domain.replace(/^\./, "").toLowerCase()
-  const h = host.toLowerCase()
-  return h === d || h.endsWith(`.${d}`)
-}
-
-async function discover(): Promise<string> {
-  const res = await fetch(`${config.auth.iamUrl}/auth/get_login_providers`, {
-    headers: { Accept: "application/json" },
-    cache: "no-store",
-    signal: AbortSignal.timeout(10_000),
-  })
-  if (!res.ok) throw new Error(`IAM login providers: HTTP ${res.status}`)
-  const { loginProviders = [] } = (await res.json()) as { loginProviders?: { id: number | string }[] }
-  for (const provider of loginProviders) {
-    const id = String(provider.id)
-    if (!config.auth.cookieDomain) return id
-    const authorization = new URL(await startSignIn(id, `${config.publicUrl}/`))
-    const callback = authorization.searchParams.get("redirect_uri")
-    if (callback && hostUnder(new URL(callback).hostname, config.auth.cookieDomain)) return id
-  }
-  throw new Error(`no IAM login provider signs in under ${config.auth.cookieDomain}`)
-}
-
-const holder = globalThis as typeof globalThis & { __loginProvider?: Promise<string> }
-
-export function loginProviderId(): Promise<string> {
-  if (config.auth.loginProviderId) return Promise.resolve(config.auth.loginProviderId)
-  holder.__loginProvider ??= discover().catch(error => {
-    holder.__loginProvider = undefined // retry on the next login
-    throw error
-  })
-  return holder.__loginProvider
+  const payload = (await res.json().catch(() => ({}))) as { data?: { redirect_url?: string } }
+  const redirectUrl = payload.data?.redirect_url
+  if (!res.ok || !redirectUrl) throw new Error(`auth/iam/login returned HTTP ${res.status}`)
+  return redirectUrl
 }

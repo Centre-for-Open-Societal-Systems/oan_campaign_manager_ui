@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-const PROFILE_URL = "https://iam.example.invalid/auth/get_user_profile"
+const ME_URL = "http://campaigns.internal:8000/api/v1/auth/me"
 
 function cookies(values: Record<string, string>) {
   return { get: (name: string) => (name in values ? { value: values[name] } : undefined) }
@@ -14,7 +14,8 @@ async function load() {
 describe("session", () => {
   beforeEach(() => {
     vi.stubEnv("AUTH_ENABLED", "true")
-    vi.stubEnv("IAM_URL", "https://iam.example.invalid")
+    vi.stubEnv("CAMPAIGNS_API_URL", "http://campaigns.internal:8000")
+    vi.stubEnv("CAMPAIGNS_SITE_NAME", "campaigns-service.example.invalid")
     vi.stubEnv("PUBLIC_URL", "https://campaigns.example.invalid")
   })
   afterEach(() => {
@@ -33,24 +34,24 @@ describe("session", () => {
     expect(await checkSession(cookies({}))).toEqual({ kind: "anonymous" })
   })
 
-  it("lets in a user with a campaign role on the portal's client and refuses one without", async () => {
+  it("lets in a user with a campaign role from auth/me and refuses one without", async () => {
     const { checkSession } = await load()
     const fetchMock = vi.spyOn(globalThis, "fetch")
     fetchMock.mockResolvedValueOnce(
-      new Response(JSON.stringify({ name: "Test Approver", sub: "u1", client_roles: { "oan-campaigns-ui": ["Campaign Approver"] } })),
+      new Response(JSON.stringify({ data: { user: "u1", first_name: "Test", last_name: "Approver", roles: ["Campaign Approver"] } })),
     )
     const ok = await checkSession(cookies({ "X-Access-Token": "token-a", "X-Session-Id": "s1" }))
     expect(ok).toEqual({ kind: "ok", user: { name: "Test Approver", sub: "u1", roles: ["Campaign Approver"] } })
-    expect(fetchMock.mock.calls[0][0]).toBe(PROFILE_URL)
+    expect(fetchMock.mock.calls[0][0]).toBe(ME_URL)
 
     fetchMock.mockResolvedValueOnce(
-      new Response(JSON.stringify({ name: "Other App User", sub: "u2", client_roles: { "oan-messaging-ui": ["Messaging Viewer"] } })),
+      new Response(JSON.stringify({ data: { user: "u2", first_name: "Other", roles: ["Messaging Viewer"] } })),
     )
     const refused = await checkSession(cookies({ "X-Access-Token": "token-b", "X-Session-Id": "s2" }))
     expect(refused.kind).toBe("forbidden")
   })
 
-  it("treats an expired session as signed out and an IAM outage as unavailable", async () => {
+  it("treats an expired session as signed out and a backend outage as unavailable", async () => {
     const { checkSession } = await load()
     vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(new Response("", { status: 401 }))
     expect((await checkSession(cookies({ "X-Access-Token": "token-c" }))).kind).toBe("anonymous")

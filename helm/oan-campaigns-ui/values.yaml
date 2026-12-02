@@ -19,13 +19,7 @@ env:
   CAMPAIGNS_SITE_NAME: ""
   # Public origin of this portal.
   PUBLIC_URL: ""
-  # The registry IAM (staff portal API).
-  IAM_URL: ""
-  LOGIN_PROVIDER_ID: ""
-  CAMPAIGNS_CLIENT_ID: oan-campaigns-ui
   COOKIE_DOMAIN: ""
-  OIDC_LOGOUT_URL: ""
-  OIDC_CLIENT_ID: ""
   STAFF_PORTAL_URL: ""
   DEFAULT_LOCALE: am
   SESSION_CACHE_SECONDS: "60"

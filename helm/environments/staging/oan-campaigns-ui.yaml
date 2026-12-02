@@ -7,9 +7,8 @@ image:
 env:
   # Backend site name (frappe.jobs.createSite.siteName of oan-campaigns-service).
   CAMPAIGNS_SITE_NAME: campaigns-service.qa.oanstaging.com
-  # This portal's public origin, the registry IAM and its cookie domain.
+  # This portal's public origin and cookie domain.
   PUBLIC_URL: https://campaigns.qa.oanstaging.com
-  IAM_URL: https://staff-iam.qa.oanstaging.com
   COOKIE_DOMAIN: qa.oanstaging.com
   STAFF_PORTAL_URL: https://staff-portal.qa.oanstaging.com
 

@@ -1,5 +1,4 @@
 {{- $_ := required "env.PUBLIC_URL is required" .Values.env.PUBLIC_URL }}
-{{- $_ := required "env.IAM_URL is required" .Values.env.IAM_URL }}
 {{- $_ := required "env.CAMPAIGNS_SITE_NAME is required" .Values.env.CAMPAIGNS_SITE_NAME }}
 apiVersion: apps/v1
 kind: Deployment
