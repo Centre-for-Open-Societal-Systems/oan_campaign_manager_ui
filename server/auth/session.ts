@@ -1,14 +1,13 @@
 // Who is asking, and may they use this portal?
 //
-// Login belongs to the registry's IAM (the staff portal API). After login IAM sets its
-// session cookies on the registry's cookie domain, which this portal is served under, so
-// the browser sends them here too. This module asks IAM whether they are still valid
-// (GET /auth/get_user_profile, which also returns the user's Keycloak client roles) and
-// checks for a campaign role on this portal's own client. The same access token is what
-// the portal's server sends to the OAN Campaigns API, which checks the roles again.
+// Login is delegated to the backend's oan_auth_service. After IAM sets its session
+// cookies (X-Access-Token, X-Session-Id, ...) on the registry's cookie domain, the
+// browser sends them here too. This module asks the backend (GET /api/v1/auth/me)
+// whether the token is valid and what Frappe roles it carries.
 import { createHash } from "node:crypto"
 import { LRUCache } from "lru-cache"
 import { CAMPAIGN_ROLES, config, type CampaignRole } from "../config"
+import { backendHeaders } from "./login-provider"
 
 export const SESSION_COOKIES = ["X-Access-Token", "X-ID-Token", "X-Session-Id", "X-CSRF-Token"] as const
 
@@ -55,8 +54,8 @@ export async function checkSession(cookies: CookieReader): Promise<SessionCheck>
 
   let res: Response
   try {
-    res = await fetch(`${config.auth.iamUrl}/auth/get_user_profile`, {
-      headers: { Authorization: `Bearer ${access}`, Cookie: cookieHeader, Accept: "application/json" },
+    res = await fetch(`${config.campaignsApi.url}/api/v1/auth/me`, {
+      headers: backendHeaders({ Authorization: `Bearer ${access}`, Cookie: cookieHeader }),
       cache: "no-store",
       signal: AbortSignal.timeout(5_000),
     })
@@ -66,15 +65,20 @@ export async function checkSession(cookies: CookieReader): Promise<SessionCheck>
 
   // An expired or revoked session is not cached: the next request may carry refreshed cookies.
   if (res.status === 401 || res.status === 403) return { kind: "anonymous" }
-  if (!res.ok) return { kind: "unavailable", message: `IAM returned HTTP ${res.status}` }
+  if (!res.ok) return { kind: "unavailable", message: `auth/me returned HTTP ${res.status}` }
 
-  const profile = (await res.json()) as {
-    name?: string
-    sub?: string
-    client_roles?: Record<string, string[]>
+  const payload = (await res.json()) as {
+    data?: {
+      user?: string
+      first_name?: string | null
+      last_name?: string | null
+      roles?: string[]
+    }
   }
-  const roles = campaignRoles(profile.client_roles?.[config.auth.clientId])
-  const user: SessionUser = { name: profile.name || "Staff user", sub: profile.sub || "", roles }
+  const profile = payload.data ?? {}
+  const roles = campaignRoles(profile.roles)
+  const fullName = [profile.first_name, profile.last_name].filter(Boolean).join(" ").trim()
+  const user: SessionUser = { name: fullName || profile.user || "Staff user", sub: profile.user || "", roles }
   const result: SessionCheck = roles.length ? { kind: "ok", user } : { kind: "forbidden", user }
   cache.set(key, result)
   return result

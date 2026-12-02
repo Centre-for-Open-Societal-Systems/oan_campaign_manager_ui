@@ -46,20 +46,9 @@ export const config = {
   auth: {
     /** Off only for local UI work; every route is open when false. */
     enabled: authEnabled,
-    /** The registry's IAM (staff portal API). */
-    get iamUrl() {
-      return trimSlash(required("IAM_URL"))
-    },
-    /** IAM login provider; empty: discovered (server/auth/login-provider.ts). */
-    loginProviderId: optional("LOGIN_PROVIDER_ID", ""),
-    /** Keycloak client (= IAM application mnemonic) holding the campaign roles. */
-    clientId: optional("CAMPAIGNS_CLIENT_ID", "oan-campaigns-ui"),
-    /** Domain IAM scopes its session cookies to; logout clears them there. */
+    /** Domain IAM scopes its session cookies to; logout clears them there as a fallback. */
     cookieDomain: optional("COOKIE_DOMAIN", ""),
-    /** Keycloak's end-session endpoint and IAM's client id, for logout when IAM cannot. */
-    oidcLogoutUrl: optional("OIDC_LOGOUT_URL", ""),
-    oidcClientId: optional("OIDC_CLIENT_ID", ""),
-    /** How long a validated session is trusted before IAM is asked again. */
+    /** How long a validated session is trusted before the backend is asked again. */
     sessionTtlMs: Math.max(5, Number(process.env.SESSION_CACHE_SECONDS) || 60) * 1000,
   },
 
