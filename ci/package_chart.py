@@ -30,7 +30,7 @@ CONFIG = {
     "release_namespace": "campaigns",
     "values_overlay": "helm/environments/dev/oan-campaigns-ui.yaml",
     "image_path": "image",
-    "version": {"fixed": "0.1.0"},
+    "version": {"file": "init.yaml", "pattern": r"(?m)^version:\s*(\d+\.\d+\.\d+)\s*$"},
     "promote": {
         "release_name": "campaigns-ui",
         "release_namespace": "campaigns",
