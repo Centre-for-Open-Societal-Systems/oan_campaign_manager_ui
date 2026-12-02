@@ -46,7 +46,7 @@ pipeline {
         sh '''
           docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
             -v "$PWD":/app -w /app node:24-alpine \
-            sh -c "npm ci --no-audit --no-fund && bash ci/validate.sh"
+            sh -c "npm ci --no-audit --no-fund && sh ci/validate.sh"
         '''
       }
     }
