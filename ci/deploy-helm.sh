@@ -23,7 +23,6 @@ VALUES="${ROOT}/helm/environments/${DEPLOY_ENV}/oan-campaigns-ui.yaml"
 echo "=== Deploying ${HELM_RELEASE} to namespace ${NS} (${DEPLOY_ENV}) ==="
 echo "    image: ${IMAGE_REPOSITORY}:${IMMUTABLE_TAG}"
 
-kubectl get namespace "${NS}" >/dev/null 2>&1 || kubectl create namespace "${NS}"
 helm lint "${CHART_REF}" -f "${VALUES}" \
   --set image.repository="${IMAGE_REPOSITORY}" \
   --set image.tag="${IMMUTABLE_TAG}"
