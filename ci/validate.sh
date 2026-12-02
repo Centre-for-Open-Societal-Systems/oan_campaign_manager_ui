@@ -1,6 +1,6 @@
-#!/bin/bash
+#!/bin/sh
 # What CI runs: lint, typecheck, unit tests, the API-types check and a production build.
-set -euo pipefail
+set -eu
 npm run lint
 npm run typecheck
 npm test

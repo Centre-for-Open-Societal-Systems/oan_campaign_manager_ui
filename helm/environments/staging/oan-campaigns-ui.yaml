@@ -1,20 +1,18 @@
 # Values for the oan-campaigns-ui chart in the staging environment (release `campaigns`,
-# namespace `campaigns`, next to the backend). Fill in: every value marked "Fill in"
-# (docs/deploy.md). Hosts are examples until then.
+# namespace `campaigns`, next to the backend).
 
 image:
-  # Fill in: the registry repository the Jenkinsfile pushes to.
-  repository: registry.example.invalid/oan/oan-campaigns-ui
+  repository: 379220350808.dkr.ecr.ap-south-1.amazonaws.com/eoan/oan-campaigns/campaigns-ui
 
 env:
-  # Fill in: the backend site name (frappe.jobs.createSite.siteName of oan-campaigns-service).
-  CAMPAIGNS_SITE_NAME: campaigns-service.staging.example.invalid
-  # Fill in: this portal's public origin, the registry IAM and its cookie domain.
-  PUBLIC_URL: https://campaigns.staging.example.invalid
-  IAM_URL: https://staff-iam.staging.example.invalid
-  COOKIE_DOMAIN: staging.example.invalid
-  STAFF_PORTAL_URL: https://staff.staging.example.invalid
+  # Backend site name (frappe.jobs.createSite.siteName of oan-campaigns-service).
+  CAMPAIGNS_SITE_NAME: campaigns-service.qa.oanstaging.com
+  # This portal's public origin, the registry IAM and its cookie domain.
+  PUBLIC_URL: https://campaigns.qa.oanstaging.com
+  IAM_URL: https://staff-iam.qa.oanstaging.com
+  COOKIE_DOMAIN: qa.oanstaging.com
+  STAFF_PORTAL_URL: https://staff-portal.qa.oanstaging.com
 
 apisixRoute:
-  # Fill in: the portal's public host (the host of PUBLIC_URL).
-  host: campaigns.staging.example.invalid
+  # The portal's public host (the host of PUBLIC_URL).
+  host: campaigns.qa.oanstaging.com
