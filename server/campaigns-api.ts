@@ -15,7 +15,6 @@ const ALLOWED_ROOTS = new Set([
   "campaign-areas",
   "campaign-sponsors",
   "campaign-messages",
-  "campaign-notifications",
   "campaign-usage",
   "campaign-settings",
   "campaign-statistics",

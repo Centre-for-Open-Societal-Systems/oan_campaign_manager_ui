@@ -50,7 +50,7 @@ export function ApproveDialog({ detail, isApprover, onClose, onDone }: { detail:
           <div>
             <div className="mb-2 font-medium">{t("size_summary")}</div>
             <div className="grid grid-cols-3 gap-3">
-              <Stat label={t("zones_and_woredas")} value={`${detail.areas.zones.length} · ${detail.areas.woredas.length}`} />
+              <Stat label={t("areas")} value={number(detail.areas.selected.length, locale)} />
               <Stat label={t("estimated_people")} value={number(e.estimated_people, locale)} />
               <Stat label={t("est_sms_parts_per_day")} value={number(e.est_sms_parts_per_day, locale)} />
             </div>

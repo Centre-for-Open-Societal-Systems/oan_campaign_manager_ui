@@ -218,5 +218,9 @@
   "confirm_delete": "Delete this draft? This cannot be undone.",
   "unsaved": "Unsaved changes",
   "master_data_token": "Master data token",
-  "done": "Done"
+  "done": "Done",
+  "target_level": "Target level",
+  "bot_services_url": "Bot services URL",
+  "master_data_api": "Master data API",
+  "area_code_format": "Area code format"
 }

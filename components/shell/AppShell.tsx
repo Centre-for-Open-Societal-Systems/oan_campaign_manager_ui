@@ -7,7 +7,6 @@ import { LogOut, Megaphone, FileText, BarChart3, Settings } from "lucide-react"
 import { getTranslations } from "next-intl/server"
 import type { SessionUser } from "@/server/auth/session"
 import { LanguageSwitch } from "./LanguageSwitch"
-import { Notifications } from "./Notifications"
 
 const ROLE_KEY = {
   "Campaign Manager": "role_campaign_manager",
@@ -58,7 +57,6 @@ export async function AppShell({ user, mock, children }: { user: SessionUser; mo
           {mock && <span className="rounded-full bg-accent-tint px-3 py-1 text-xs text-warning">{t("mock_mode")}</span>}
           <div className="ml-auto flex items-center gap-4">
             <LanguageSwitch />
-            <Notifications />
             <div className="flex items-center gap-2">
               <span className="flex h-8 w-8 items-center justify-center rounded-full bg-secondary text-xs font-semibold text-primary-text">
                 {initials(user.name)}

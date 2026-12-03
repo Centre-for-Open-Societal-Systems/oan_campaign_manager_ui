@@ -27,9 +27,8 @@ type Form = {
   message_am: string
   en_template: string
   am_template: string
-  area_region: string
-  area_zones: string[]
-  area_woredas: string[]
+  target_level: "Woreda" | "Zone" | "Region"
+  areas: string[]
   start_time: string
   daily_cap: string
   sending_from: string
@@ -47,9 +46,8 @@ const EMPTY: Form = {
   message_am: "",
   en_template: "",
   am_template: "",
-  area_region: "",
-  area_zones: [],
-  area_woredas: [],
+  target_level: "Woreda",
+  areas: [],
   start_time: "",
   daily_cap: "",
   sending_from: "",
@@ -82,9 +80,8 @@ function fromDetail(d: CampaignDetail): Form {
     message_am: d.messages.am.text,
     en_template: d.messages.en.template ?? "",
     am_template: d.messages.am.template ?? "",
-    area_region: d.areas.region ?? "",
-    area_zones: d.areas.zones,
-    area_woredas: d.areas.woredas,
+    target_level: d.areas.target_level,
+    areas: d.areas.selected,
     start_time: toLocalInput(d.start_time),
     daily_cap: d.daily_cap ? String(d.daily_cap) : "",
     sending_from: d.sending_from?.slice(0, 5) ?? "",
@@ -104,9 +101,8 @@ function toBody(f: Form) {
     message_am: f.message_am,
     en_template: f.en_template || null,
     am_template: f.am_template || null,
-    area_region: f.area_region || null,
-    area_zones: f.area_zones,
-    area_woredas: f.area_woredas,
+    target_level: f.target_level,
+    areas: f.areas,
     // A datetime-local value is Addis Ababa time (UTC+3, no daylight saving).
     start_time: f.start_time ? `${f.start_time}:00+03:00` : null,
     daily_cap: f.daily_cap ? Number(f.daily_cap) : null,
@@ -139,8 +135,11 @@ export function CampaignPage({ name, canCreate, isApprover }: { name: string | n
   const [qr, setQr] = useState<{ link: string; svg: string } | null>(null)
   const [lastSync, setLastSync] = useState<string | null>(null)
   const [approving, setApproving] = useState(false)
+  const [areaRegion, setAreaRegion] = useState("")
+  const [areaZone, setAreaZone] = useState("")
   const editable = name === null ? canCreate : Boolean(detail?.actions.can_edit)
-  const { regions, zoneOptions, woredaOptions } = useAreas(form.area_region, form.area_zones)
+  const areaZones = useMemo(() => (areaZone ? [areaZone] : []), [areaZone])
+  const { regions, zoneOptions, woredaOptions } = useAreas(areaRegion, areaZones)
 
   const load = useCallback(async () => {
     if (!name) return
@@ -252,7 +251,7 @@ export function CampaignPage({ name, canCreate, isApprover }: { name: string | n
 
   async function move(code: string, step: -1 | 1) {
     if (!name || !detail) return
-    const codes = detail.plan.map(p => p.woreda_code)
+    const codes = detail.plan.map(p => p.area_code)
     const i = codes.indexOf(code)
     const j = i + step
     if (j < 0 || j >= codes.length) return
@@ -396,14 +395,39 @@ export function CampaignPage({ name, canCreate, isApprover }: { name: string | n
             }
           >
             <div className="flex flex-col gap-4">
-              <Field label={t("region_filter")} hint={t("region_filter_hint")}>
-                <select className={`${inputClass} md:w-1/2`} value={form.area_region} onChange={e => set("area_region", e.target.value)}>
-                  <option value="">{t("all_regions")}</option>
-                  {regions.map(a => <option key={a.code} value={a.code}>{a.name}</option>)}
-                </select>
-              </Field>
-              <MultiPick label={t("zones")} options={zoneOptions} picked={form.area_zones} onChange={v => set("area_zones", v)} />
-              <MultiPick label={t("woredas")} options={woredaOptions} picked={form.area_woredas} onChange={v => set("area_woredas", v)} />
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                <Field label={t("target_level")}>
+                  <select className={inputClass} value={form.target_level} onChange={e => set("target_level", e.target.value as Form["target_level"])}>
+                    <option value="Woreda">{t("woreda")}</option>
+                    <option value="Zone">{t("zone")}</option>
+                    <option value="Region">{t("region")}</option>
+                  </select>
+                </Field>
+                <Field label={t("region_filter")} hint={t("region_filter_hint")}>
+                  <select className={inputClass} value={areaRegion} onChange={e => { setAreaRegion(e.target.value); setAreaZone("") }}>
+                    <option value="">{t("all_regions")}</option>
+                    {regions.map(a => <option key={a.code} value={a.code}>{a.name}</option>)}
+                  </select>
+                </Field>
+                {form.target_level === "Woreda" && (
+                  <Field label={t("zone")}>
+                    <select className={inputClass} value={areaZone} onChange={e => setAreaZone(e.target.value)}>
+                      <option value="">{t("all_zones")}</option>
+                      {zoneOptions.map(a => <option key={a.code} value={a.code}>{a.name}</option>)}
+                    </select>
+                  </Field>
+                )}
+              </div>
+              <AreaPick
+                label={t("areas")}
+                picked={form.areas}
+                onChange={v => set("areas", v)}
+                groups={[
+                  { label: t("region"), options: regions },
+                  ...(form.target_level !== "Region" ? [{ label: t("zones"), options: zoneOptions }] : []),
+                  ...(form.target_level === "Woreda" ? [{ label: t("woredas"), options: woredaOptions }] : []),
+                ]}
+              />
             </div>
           </Card>
 
@@ -411,21 +435,21 @@ export function CampaignPage({ name, canCreate, isApprover }: { name: string | n
             <Card title={t("wave_plan")}>
               <table className="w-full text-sm">
                 <thead className="text-left text-xs text-muted-foreground">
-                  <tr><th className="py-2" /><th className="py-2">{t("woreda")}</th><th className="py-2">{t("zone")}</th><th className="py-2">{t("region")}</th><th className="py-2">{t("estimated_people")}</th><th className="py-2">{t("state")}</th></tr>
+                  <tr><th className="py-2" /><th className="py-2">{t("areas")}</th><th className="py-2">{t("zone")}</th><th className="py-2">{t("region")}</th><th className="py-2">{t("estimated_people")}</th><th className="py-2">{t("state")}</th></tr>
                 </thead>
                 <tbody>
                   {detail.plan.map((p, i) => (
-                    <tr key={p.woreda_code} className="border-t border-border">
+                    <tr key={p.area_code} className="border-t border-border">
                       <td className="py-2 text-muted-foreground">
                         {detail.actions.can_reorder && (
                           <span className="mr-1 inline-flex">
-                            <button type="button" aria-label="↑" disabled={i === 0} onClick={() => move(p.woreda_code, -1)}><ArrowUp size={14} /></button>
-                            <button type="button" aria-label="↓" disabled={i === detail.plan.length - 1} onClick={() => move(p.woreda_code, 1)}><ArrowDown size={14} /></button>
+                            <button type="button" aria-label="↑" disabled={i === 0} onClick={() => move(p.area_code, -1)}><ArrowUp size={14} /></button>
+                            <button type="button" aria-label="↓" disabled={i === detail.plan.length - 1} onClick={() => move(p.area_code, 1)}><ArrowDown size={14} /></button>
                           </span>
                         )}
                         {p.wave_order}
                       </td>
-                      <td className="py-2 font-semibold">{p.woreda}</td>
+                      <td className="py-2 font-semibold">{p.area}</td>
                       <td className="py-2">{p.zone_name ?? p.zone}</td>
                       <td className="py-2">{p.region_name ?? p.region}</td>
                       <td className="py-2">{p.estimated_people === null ? <span className="text-muted-foreground">{t("not_available")}</span> : number(p.estimated_people, locale)}</td>
@@ -514,10 +538,20 @@ export function CampaignPage({ name, canCreate, isApprover }: { name: string | n
   )
 }
 
-function MultiPick({ label, options, picked, onChange }: { label: string; options: { code: string; name: string }[]; picked: string[]; onChange: (value: string[]) => void }) {
-  const names = new Map(options.map(o => [o.code, o.name]))
+function AreaPick({
+  label,
+  groups,
+  picked,
+  onChange,
+}: {
+  label: string
+  groups: { label: string; options: { code: string; name: string }[] }[]
+  picked: string[]
+  onChange: (value: string[]) => void
+}) {
+  const names = new Map(groups.flatMap(g => g.options.map(o => [o.code, o.name])))
   return (
-    <div className="flex flex-col gap-1 text-sm">
+    <div className="flex flex-col gap-2 text-sm">
       <span className="font-medium">{label}</span>
       <div className="flex flex-wrap gap-2 rounded-md border border-border p-2">
         {picked.map(code => (
@@ -526,10 +560,18 @@ function MultiPick({ label, options, picked, onChange }: { label: string; option
             <button type="button" aria-label={`× ${names.get(code) ?? code}`} onClick={() => onChange(picked.filter(c => c !== code))}>×</button>
           </span>
         ))}
-        <select className="min-w-40 flex-1 bg-transparent outline-none" value="" onChange={e => e.target.value && onChange([...picked, e.target.value])} aria-label={label}>
-          <option value="">+</option>
-          {options.filter(o => !picked.includes(o.code)).map(o => <option key={o.code} value={o.code}>{o.name}</option>)}
-        </select>
+        {groups.map(g => (
+          <select
+            key={g.label}
+            className="min-w-36 flex-1 bg-transparent outline-none"
+            value=""
+            onChange={e => e.target.value && onChange([...picked, e.target.value])}
+            aria-label={g.label}
+          >
+            <option value="">+ {g.label}</option>
+            {g.options.filter(o => !picked.includes(o.code)).map(o => <option key={o.code} value={o.code}>{o.name}</option>)}
+          </select>
+        ))}
       </div>
     </div>
   )

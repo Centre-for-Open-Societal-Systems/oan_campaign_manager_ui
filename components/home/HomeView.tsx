@@ -149,7 +149,7 @@ export function HomeView({ canCreate }: { canCreate: boolean }) {
                 <td className="px-4 py-3">{t(AUDIENCE_KEY[c.audience])}</td>
                 <td className="px-4 py-3"><StatusBadge status={c.status} label={t(STATUS_KEY[c.status])} /></td>
                 <td className="px-4 py-3">
-                  {c.zones} {t("zones_lc")} · {c.woredas} {t("woredas_lc")}
+                  {number(c.areas, locale)}
                 </td>
                 <td className="w-48 px-4 py-3">
                   <Bar value={c.totals.delivered} max={c.totals.targeted} />
