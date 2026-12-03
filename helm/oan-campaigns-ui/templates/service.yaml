@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "ui.name" . }}
+  labels:
+    {{- include "ui.labels" . | nindent 4 }}
+spec:
+  selector:
+    {{- include "ui.selector" . | nindent 4 }}
+  ports:
+  - name: http
+    port: {{ .Values.service.port }}
+    targetPort: http

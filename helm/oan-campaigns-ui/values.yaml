@@ -1,0 +1,42 @@
+# Defaults for the Campaign Manager portal. Per-environment values live in
+# helm/environments/<env>/oan-campaigns-ui.yaml. Set at install: image.tag (ci/deploy-helm.sh).
+
+image:
+  # Set per environment: the registry repository the Jenkinsfile pushes to.
+  repository: ""
+  tag: ""
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+replicaCount: 2
+
+# Environment of the portal's server (see .env.example). The portal holds no secret: it forwards
+# the signed-in user's own token to the OAN Campaigns API.
+env:
+  # Cluster-internal address of the OAN Campaigns site (the frappe gunicorn Service), without /api.
+  CAMPAIGNS_API_URL: http://campaigns-frappe-gunicorn.campaigns.svc.cluster.local:8000
+  # The Frappe site name (it differs from the Service host above).
+  CAMPAIGNS_SITE_NAME: ""
+  # Public origin of this portal.
+  PUBLIC_URL: ""
+  COOKIE_DOMAIN: ""
+  STAFF_PORTAL_URL: ""
+  DEFAULT_LOCALE: am
+  SESSION_CACHE_SECONDS: "60"
+
+service:
+  port: 3000
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    memory: 512Mi
+
+# Public host through the APISIX Ingress Controller (as the other OAN portals). Disable to expose
+# the Service another way.
+apisixRoute:
+  enabled: true
+  ingressClassName: apisix
+  host: ""

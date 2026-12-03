@@ -1,0 +1,9 @@
+{
+  "_note": "Shown in English until an Amharic text is agreed. Source of the Amharic: the translation sheet OAN Campaign Manager — i18n (English to Amharic). Remove a key here when it is added to am.json.",
+  "keys": [
+    "target_level",
+    "bot_services_url",
+    "master_data_api",
+    "area_code_format"
+  ]
+}
