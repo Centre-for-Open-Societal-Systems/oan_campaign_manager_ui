@@ -1,6 +1,9 @@
 # Values for the oan-campaigns-ui chart in the staging environment (release `campaigns`,
 # namespace `campaigns`, next to the backend).
 
+# One portal pod on the single-node QA cluster; the chart default is 2.
+replicaCount: 1
+
 image:
   repository: 379220350808.dkr.ecr.ap-south-1.amazonaws.com/eoan/oan-campaigns/campaigns-ui
 
