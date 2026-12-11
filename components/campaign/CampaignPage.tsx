@@ -403,12 +403,14 @@ export function CampaignPage({ name, canCreate, isApprover }: { name: string | n
                     <option value="Region">{t("region")}</option>
                   </select>
                 </Field>
-                <Field label={t("region_filter")} hint={t("region_filter_hint")}>
-                  <select className={inputClass} value={areaRegion} onChange={e => { setAreaRegion(e.target.value); setAreaZone("") }}>
-                    <option value="">{t("all_regions")}</option>
-                    {regions.map(a => <option key={a.code} value={a.code}>{a.name}</option>)}
-                  </select>
-                </Field>
+                {form.target_level !== "Region" && (
+                  <Field label={t("region_filter")} hint={t("region_filter_hint")}>
+                    <select className={inputClass} value={areaRegion} onChange={e => { setAreaRegion(e.target.value); setAreaZone("") }}>
+                      <option value="">{t("all_regions")}</option>
+                      {regions.map(a => <option key={a.code} value={a.code}>{a.name}</option>)}
+                    </select>
+                  </Field>
+                )}
                 {form.target_level === "Woreda" && (
                   <Field label={t("zone")}>
                     <select className={inputClass} value={areaZone} onChange={e => setAreaZone(e.target.value)}>
