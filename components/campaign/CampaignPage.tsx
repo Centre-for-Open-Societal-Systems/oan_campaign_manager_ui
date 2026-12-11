@@ -264,6 +264,11 @@ export function CampaignPage({ name, canCreate, isApprover }: { name: string | n
     }
   }
 
+  async function recount() {
+    await act("/recount")
+    window.setTimeout(() => void load().catch(() => {}), 6000)
+  }
+
   async function syncNow() {
     try {
       await api("/api/v1/campaign-areas/sync", { method: "POST", body: {} })
@@ -435,7 +440,12 @@ export function CampaignPage({ name, canCreate, isApprover }: { name: string | n
             <Card title={t("wave_plan")}>
               <table className="w-full text-sm">
                 <thead className="text-left text-xs text-muted-foreground">
-                  <tr><th className="py-2" /><th className="py-2">{t("areas")}</th><th className="py-2">{t("zone")}</th><th className="py-2">{t("region")}</th><th className="py-2">{t("estimated_people")}</th><th className="py-2">{t("state")}</th></tr>
+                  <tr><th className="py-2" /><th className="py-2">{t("areas")}</th><th className="py-2">{t("zone")}</th><th className="py-2">{t("region")}</th><th className="py-2">
+                      {t("estimated_people")}
+                      {detail.actions.can_recount && (
+                        <button type="button" disabled={busy} onClick={() => void recount()} aria-label={t("recount_people")} title={t("recount_people")} className="ml-1 inline-flex align-middle text-primary-text"><RefreshCw size={12} aria-hidden /></button>
+                      )}
+                    </th><th className="py-2">{t("state")}</th></tr>
                 </thead>
                 <tbody>
                   {detail.plan.map((p, i) => (
