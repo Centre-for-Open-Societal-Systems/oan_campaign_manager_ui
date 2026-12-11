@@ -3,7 +3,7 @@
 // server-to-server when possible (else returns logout_url).
 import { NextResponse, type NextRequest } from "next/server"
 import { config } from "@/server/config"
-import { SESSION_COOKIES } from "@/server/auth/session"
+import { LOGIN_ATTEMPT_COOKIE, SESSION_COOKIES } from "@/server/auth/session"
 import { backendHeaders } from "@/server/auth/login-provider"
 
 export const runtime = "nodejs"
@@ -45,6 +45,7 @@ export async function GET(request: NextRequest) {
 
 function clearSession(response: NextResponse, relayedSetCookies: string[]): NextResponse {
   for (const header of relayedSetCookies) response.headers.append("set-cookie", header)
+  response.cookies.delete(LOGIN_ATTEMPT_COOKIE)
   for (const name of SESSION_COOKIES) {
     response.cookies.set(name, "", { maxAge: 0, path: "/", ...(config.auth.cookieDomain ? { domain: config.auth.cookieDomain } : {}) })
   }
