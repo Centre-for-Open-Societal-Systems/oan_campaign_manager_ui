@@ -9,6 +9,9 @@ import { LRUCache } from "lru-cache"
 import { CAMPAIGN_ROLES, config, type CampaignRole } from "../config"
 import { backendHeaders } from "./login-provider"
 
+/** Set when a sign-in starts, for two minutes: a 401 right after it means no access, not an expired session. */
+export const LOGIN_ATTEMPT_COOKIE = "oan_login_attempt"
+
 export const SESSION_COOKIES = ["X-Access-Token", "X-ID-Token", "X-Session-Id", "X-CSRF-Token"] as const
 
 export interface SessionUser {

@@ -6,7 +6,7 @@
 // sees them on its own host. A request for any other host (localhost, a pod IP) is sent
 // to PUBLIC_URL first; otherwise every visit would start a login that never completes.
 import { NextResponse, type NextRequest } from "next/server"
-import { checkSession } from "@/server/auth/session"
+import { checkSession, LOGIN_ATTEMPT_COOKIE } from "@/server/auth/session"
 
 function canonicalRedirect(request: NextRequest): NextResponse | null {
   const publicUrl = process.env.PUBLIC_URL?.trim()
@@ -36,10 +36,18 @@ export async function proxy(request: NextRequest) {
   const session = await checkSession(request.cookies)
 
   switch (session.kind) {
-    case "ok":
-      return NextResponse.next()
+    case "ok": {
+      const response = NextResponse.next()
+      if (request.cookies.get(LOGIN_ATTEMPT_COOKIE)) response.cookies.delete(LOGIN_ATTEMPT_COOKIE)
+      return response
+    }
     case "anonymous": {
       if (isApi) return NextResponse.json({ status: "error", code: "AUTHENTICATION_ERROR", message: "Not signed in" }, { status: 401 })
+      // The identity provider answered the sign-in, but the backend refuses the token: the account has
+      // no role for this app (the backend answers every refusal with the same 401). Sending the user
+      // to login again would loop through their still-active provider session.
+      if (request.cookies.get(LOGIN_ATTEMPT_COOKIE) && request.cookies.get("X-Access-Token"))
+        return NextResponse.rewrite(new URL("/forbidden", request.url), { status: 403 })
       const login = new URL("/api/auth/login", request.url)
       login.searchParams.set("returnTo", `${pathname}${search}`)
       return NextResponse.redirect(login)
