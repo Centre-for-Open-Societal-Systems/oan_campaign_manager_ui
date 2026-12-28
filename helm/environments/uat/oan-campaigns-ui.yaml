@@ -1,0 +1,24 @@
+# Values for the oan-campaigns-ui chart on UAT: ATI's oan-cluster. Release `campaigns-ui`,
+# namespace `campaigns`, next to the backend.
+#
+# Not set here: image. UAT installs the chart staging tested, which pins its image by digest. Which
+# version that is: environments/ati/oan-campaigns-ui.chart in oan-helm, the UAT release file.
+#
+# Namespace campaigns needs Secret ecr-creds (private ECR); ATI's ecr-creds-refresh CronJob writes it
+# once the namespace is in ecr.namespaces of ati-platform.
+
+imagePullSecrets:
+- name: ecr-creds
+
+env:
+  # Backend site name (frappe.jobs.createSite.siteName of oan-campaigns-service on UAT).
+  CAMPAIGNS_SITE_NAME: campaigns-service-oan.ati.gov.et
+  # <name>-oan.ati.gov.et: the form ATI's *.ati.gov.et certificate covers.
+  PUBLIC_URL: https://campaigns-oan.ati.gov.et
+  # Where the UAT sign-in sets its session cookies, as for the dashboards.
+  COOKIE_DOMAIN: ati.gov.et
+  STAFF_PORTAL_URL: https://staff-portal-oan.ati.gov.et
+
+apisixRoute:
+  # The portal's public host (the host of PUBLIC_URL).
+  host: campaigns-oan.ati.gov.et

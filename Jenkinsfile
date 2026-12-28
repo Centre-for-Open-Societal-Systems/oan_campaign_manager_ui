@@ -5,6 +5,9 @@
 //              by digest, deploy to dev, verify, and publish to oan-helm.
 //  staging  -> promote develop's image digest & chart (no rebuild), deploy to
 //              staging (QA), verify, and publish to oan-helm.
+//  main     -> builds and deploys nothing: ci/release-uat.sh finds the staging chart of this same
+//              source tree and opens the oan-helm pull request that moves the UAT release file
+//              (environments/ati/oan-campaigns-ui.chart). ci/deploy-helm-uat.sh then installs it.
 //  other    -> checkout + install & validate only (PRs also checked by GHA).
 //
 //  Tag: <package.json version>-<branch>.<build>, e.g. 0.1.0-develop.7.
@@ -155,6 +158,17 @@ pipeline {
           withCredentials([usernamePassword(credentialsId: 'oan-helm-fork-token', usernameVariable: 'GH_USER', passwordVariable: 'GH_TOKEN')]) {
             sh 'python3 ci/package_chart.py publish'
           }
+        }
+      }
+    }
+
+    // main equals staging, so its image and chart exist already. Merging the pull request approves the
+    // release; an operator then runs ci/deploy-helm-uat.sh.
+    stage('UAT release PR (oan-helm)') {
+      when { branch 'main' }
+      steps {
+        withCredentials([usernamePassword(credentialsId: 'oan-helm-fork-token', usernameVariable: 'GH_USER', passwordVariable: 'GH_TOKEN')]) {
+          sh 'bash ci/release-uat.sh'
         }
       }
     }
