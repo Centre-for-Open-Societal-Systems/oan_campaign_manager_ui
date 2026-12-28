@@ -8,7 +8,8 @@
 //  main     -> nothing is rebuilt or deployed: staging's chart of this same source tree and its image get
 //              the release candidate version, the chart goes to repository/staging/ of oan-helm (where -rc
 //              versions belong), and package_chart.py release-uat opens the oan-helm pull request that moves the UAT
-//              release file (environments/ati/oan-campaigns-ui.chart). ci/deploy-helm-uat.sh then installs it.
+//              release file (environments/ati/oan-campaigns-ui.chart). An operator then installs it
+//              with oan-helm's environments/ati/install/campaigns.sh.
 //  other    -> checkout + install & validate only (PRs also checked by GHA).
 //
 //  Tag: <package.json version>-<branch>.<build>, e.g. 0.1.0-develop.7; on main <version>-rc.<build>.
@@ -164,7 +165,8 @@ pipeline {
     }
 
     // main equals staging, so its image and chart exist already: they only get the -rc version. Merging the
-    // pull request approves the release; an operator then runs ci/deploy-helm-uat.sh.
+    // pull request approves the release; an operator then runs oan-helm's
+    // environments/ati/install/campaigns.sh.
     stage('Release candidate chart') {
       when { branch 'main' }
       steps {

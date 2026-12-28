@@ -43,7 +43,7 @@ CONFIG = {
     },
     "release_candidate": {
         "values_overlay": "helm/environments/uat/oan-campaigns-ui.yaml",
-        "install": "Then run ci/deploy-helm-uat.sh from oan_campaign_manager_ui main.",
+        "install": "Then run ONLY=campaigns-ui environments/ati/install/campaigns.sh from an up-to-date oan-helm main.",
     },
 }
 

@@ -7,7 +7,7 @@ namespace `campaigns`) as its own release `campaigns-ui`: one Deployment of the 
 | Piece | Where |
 |---|---|
 | Image build and deploy | `Jenkinsfile`, `ci/deploy-helm.sh` (`develop` → dev, `staging` → staging) |
-| UAT release | `main`: publishes the `-rc` chart, and `ci/package_chart.py release-uat` opens the version pull request in oan-helm; an operator runs `ci/deploy-helm-uat.sh` |
+| UAT release | `main`: publishes the `-rc` chart, and `ci/package_chart.py release-uat` opens the version pull request in oan-helm; an operator runs oan-helm's `environments/ati/install/campaigns.sh` |
 | Chart | `helm/oan-campaigns-ui` |
 | Values per environment | `helm/environments/<env>/oan-campaigns-ui.yaml` |
 
@@ -40,8 +40,9 @@ UAT runs release candidates, `<version>-rc.<build>`: the image and chart tested 
    `repository/staging/` of oan-helm and opens a pull request there that sets
    `environments/ati/oan-campaigns-ui.chart` to it.
 2. Merge that pull request. It approves the version; nothing is deployed yet.
-3. From `main`, with `KUBECONFIG` set to the UAT cluster: `DRY=1 bash ci/deploy-helm-uat.sh`, then the
-   same without `DRY=1`.
+3. From an up-to-date `main` of oan-helm, with `KUBECONFIG` set to the UAT cluster:
+   `ONLY=campaigns-ui DRY=1 environments/ati/install/campaigns.sh`, then the same without `DRY=1`. It uses
+   `helm/environments/uat/oan-campaigns-ui.yaml` of the released commit.
 
 Before the first install, namespace `campaigns` needs Secret `ecr-creds` and the backend, and
 `campaigns-oan.ati.gov.et` needs a DNS record and a route to APISIX in `ati-platform`.
