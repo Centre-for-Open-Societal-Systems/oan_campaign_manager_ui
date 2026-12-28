@@ -8,6 +8,11 @@ this file only holds the constants of this repository and loads that file at OAN
     package_chart.py package   develop: writes built-chart/oan-campaigns-ui-<version>.tgz with the image pinned by digest
     package_chart.py promote   staging: the develop chart of this source tree, its image also tagged for staging
     package_chart.py publish   adds built-chart/ to repository/<branch>/ of oan-helm
+    package_chart.py release-uat   main: opens the oan-helm pull request that points UAT at the release candidate
+
+On main the version is <version>-rc.<BUILD_NUMBER>, a release candidate for UAT: promote takes the staging chart of this
+source tree, and publish adds it to repository/staging/, the channel oan-helm keeps -rc versions in
+(config entry "release_candidate").
 
 See the docstring of app_chart.py for the environment each action needs.
 """
@@ -35,6 +40,10 @@ CONFIG = {
         "release_name": "campaigns-ui",
         "release_namespace": "campaigns",
         "values_overlay": "helm/environments/staging/oan-campaigns-ui.yaml",
+    },
+    "release_candidate": {
+        "values_overlay": "helm/environments/uat/oan-campaigns-ui.yaml",
+        "install": "Then run ONLY=campaigns-ui environments/ati/install/campaigns.sh from an up-to-date oan-helm main.",
     },
 }
 
