@@ -8,15 +8,16 @@ this file only holds the constants of this repository and loads that file at OAN
     package_chart.py package   develop: writes built-chart/oan-campaigns-ui-<version>.tgz with the image pinned by digest
     package_chart.py promote   staging: the develop chart of this source tree, its image also tagged for staging
     package_chart.py publish   adds built-chart/ to repository/<branch>/ of oan-helm
+    package_chart.py release-uat   main: opens the oan-helm pull request that points UAT at the release candidate
 
 On main the version is <version>-rc.<BUILD_NUMBER>, a release candidate for UAT: promote takes the staging chart of this
-source tree, and publish adds it to repository/staging/, the channel oan-helm keeps -rc versions in.
+source tree, and publish adds it to repository/staging/, the channel oan-helm keeps -rc versions in
+(config entry "release_candidate").
 
 See the docstring of app_chart.py for the environment each action needs.
 """
 
 import importlib.util
-import os
 import shutil
 import subprocess
 import sys
@@ -40,6 +41,10 @@ CONFIG = {
         "release_namespace": "campaigns",
         "values_overlay": "helm/environments/staging/oan-campaigns-ui.yaml",
     },
+    "release_candidate": {
+        "values_overlay": "helm/environments/uat/oan-campaigns-ui.yaml",
+        "install": "Then run ci/deploy-helm-uat.sh from oan_campaign_manager_ui main.",
+    },
 }
 
 
@@ -58,27 +63,9 @@ def load_app_chart(work):
     return module
 
 
-def release_candidate(module, config, env):
-    """main: promote from the staging channel instead of develop, as -rc.<BUILD_NUMBER>, with the UAT values."""
-    load_promote = module.load_promote
-
-    def from_staging():
-        promote = load_promote()
-        promote.CHANNEL = promote.CHANNEL.replace("/repository/develop/", "/repository/staging/")
-        return promote
-
-    module.load_promote = from_staging
-    overlay = f"helm/environments/uat/{config['chart']}.yaml"
-    config = {**config, "promote": {**config["promote"], "values_overlay": overlay}}
-    return config, {**env, "BRANCH_NAME": "rc"}
-
-
 if __name__ == "__main__":
     work = Path(tempfile.mkdtemp(prefix="oan-helm-"))
     try:
-        app_chart, config, env = load_app_chart(work), CONFIG, dict(os.environ)
-        if env.get("BRANCH_NAME") == "main":
-            config, env = release_candidate(app_chart, config, env)
-        sys.exit(app_chart.main(config, ROOT, env=env))
+        sys.exit(load_app_chart(work).main(CONFIG, ROOT))
     finally:
         shutil.rmtree(str(work), ignore_errors=True)

@@ -7,7 +7,7 @@ namespace `campaigns`) as its own release `campaigns-ui`: one Deployment of the 
 | Piece | Where |
 |---|---|
 | Image build and deploy | `Jenkinsfile`, `ci/deploy-helm.sh` (`develop` → dev, `staging` → staging) |
-| UAT release | `main`: publishes the `-rc` chart, and `ci/release-uat.sh` opens the version pull request in oan-helm; an operator runs `ci/deploy-helm-uat.sh` |
+| UAT release | `main`: publishes the `-rc` chart, and `ci/package_chart.py release-uat` opens the version pull request in oan-helm; an operator runs `ci/deploy-helm-uat.sh` |
 | Chart | `helm/oan-campaigns-ui` |
 | Values per environment | `helm/environments/<env>/oan-campaigns-ui.yaml` |
 

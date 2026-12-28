@@ -7,7 +7,7 @@
 //              staging (QA), verify, and publish to oan-helm.
 //  main     -> nothing is rebuilt or deployed: staging's chart of this same source tree and its image get
 //              the release candidate version, the chart goes to repository/staging/ of oan-helm (where -rc
-//              versions belong), and ci/release-uat.sh opens the oan-helm pull request that moves the UAT
+//              versions belong), and package_chart.py release-uat opens the oan-helm pull request that moves the UAT
 //              release file (environments/ati/oan-campaigns-ui.chart). ci/deploy-helm-uat.sh then installs it.
 //  other    -> checkout + install & validate only (PRs also checked by GHA).
 //
@@ -191,7 +191,7 @@ pipeline {
       when { branch 'main' }
       steps {
         withCredentials([usernamePassword(credentialsId: 'oan-helm-fork-token', usernameVariable: 'GH_USER', passwordVariable: 'GH_TOKEN')]) {
-          sh 'bash ci/release-uat.sh'
+          sh 'python3 ci/package_chart.py release-uat'
         }
       }
     }
