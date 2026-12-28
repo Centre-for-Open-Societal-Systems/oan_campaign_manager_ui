@@ -25,9 +25,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OAN_HELM = "https://github.com/Centre-for-Open-Societal-Systems/oan-helm.git"
-OAN_HELM_REF = "9e65eb8d78801c14d023355cdfc0cae730267423"
-# main only: the first pin knows no version but -develop and -staging.
-OAN_HELM_REF_MAIN = "11655c09165d204cd8d39e84c47c14d1c9e0bc67"
+OAN_HELM_REF = "main"
 
 CONFIG = {
     "chart": "oan-campaigns-ui",
@@ -45,13 +43,13 @@ CONFIG = {
 }
 
 
-def load_app_chart(work, ref):
-    """scripts/ci of oan-helm at ref, without its repository/ archives."""
+def load_app_chart(work):
+    """scripts/ci of oan-helm at OAN_HELM_REF, without its repository/ archives."""
     target = work / "oan-helm"
     for command in (
-        ["git", "clone", "--quiet", "--filter=blob:none", "--sparse", "--no-checkout", OAN_HELM, str(target)],
+        ["git", "clone", "--quiet", "--depth", "1", "--filter=blob:none", "--sparse", "--no-checkout", "--branch", OAN_HELM_REF, OAN_HELM, str(target)],
         ["git", "sparse-checkout", "set", "scripts/ci"],
-        ["git", "checkout", "--quiet", ref],
+        ["git", "checkout", "--quiet", OAN_HELM_REF],
     ):
         subprocess.run(command, cwd=str(target if command[1] != "clone" else ROOT), check=True)
     spec = importlib.util.spec_from_file_location("oan_app_chart", target / "scripts/ci/app_chart.py")
@@ -78,10 +76,8 @@ def release_candidate(module, config, env):
 if __name__ == "__main__":
     work = Path(tempfile.mkdtemp(prefix="oan-helm-"))
     try:
-        config, env = CONFIG, dict(os.environ)
-        on_main = env.get("BRANCH_NAME") == "main"
-        app_chart = load_app_chart(work, OAN_HELM_REF_MAIN if on_main else OAN_HELM_REF)
-        if on_main:
+        app_chart, config, env = load_app_chart(work), CONFIG, dict(os.environ)
+        if env.get("BRANCH_NAME") == "main":
             config, env = release_candidate(app_chart, config, env)
         sys.exit(app_chart.main(config, ROOT, env=env))
     finally:
