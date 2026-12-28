@@ -7,7 +7,7 @@ namespace `campaigns`) as its own release `campaigns-ui`: one Deployment of the 
 | Piece | Where |
 |---|---|
 | Image build and deploy | `Jenkinsfile`, `ci/deploy-helm.sh` (`develop` → dev, `staging` → staging) |
-| UAT release | `main`: `ci/release-uat.sh` opens the version pull request in oan-helm; an operator runs `ci/deploy-helm-uat.sh` |
+| UAT release | `main`: publishes the `-rc` chart, and `ci/release-uat.sh` opens the version pull request in oan-helm; an operator runs `ci/deploy-helm-uat.sh` |
 | Chart | `helm/oan-campaigns-ui` |
 | Values per environment | `helm/environments/<env>/oan-campaigns-ui.yaml` |
 
@@ -33,8 +33,12 @@ namespace `campaigns`) as its own release `campaigns-ui`: one Deployment of the 
 
 ## UAT (ATI oan-cluster)
 
-1. Merge `staging` into `main` with a merge commit and no other change. Jenkins opens a pull request in
-   oan-helm that sets `environments/ati/oan-campaigns-ui.chart` to the version tested on staging.
+UAT runs release candidates, `<version>-rc.<build>`: the image and chart tested on staging, renamed by the
+`main` build. Nothing is rebuilt.
+
+1. Merge `staging` into `main` with a merge commit and no other change. Jenkins publishes the `-rc` chart to
+   `repository/staging/` of oan-helm and opens a pull request there that sets
+   `environments/ati/oan-campaigns-ui.chart` to it.
 2. Merge that pull request. It approves the version; nothing is deployed yet.
 3. From `main`, with `KUBECONFIG` set to the UAT cluster: `DRY=1 bash ci/deploy-helm-uat.sh`, then the
    same without `DRY=1`.
