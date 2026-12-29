@@ -5,9 +5,14 @@
 //              by digest, deploy to dev, verify, and publish to oan-helm.
 //  staging  -> promote develop's image digest & chart (no rebuild), deploy to
 //              staging (QA), verify, and publish to oan-helm.
+//  main     -> nothing is rebuilt or deployed: staging's chart of this same source tree and its image get
+//              the release candidate version, the chart goes to repository/staging/ of oan-helm (where -rc
+//              versions belong), and package_chart.py release-uat opens the oan-helm pull request that moves the UAT
+//              release file (environments/ati/oan-campaigns-ui.chart). An operator then installs it
+//              with oan-helm's environments/ati/install/campaigns.sh.
 //  other    -> checkout + install & validate only (PRs also checked by GHA).
 //
-//  Tag: <package.json version>-<branch>.<build>, e.g. 0.1.0-develop.7.
+//  Tag: <package.json version>-<branch>.<build>, e.g. 0.1.0-develop.7; on main <version>-rc.<build>.
 //  Agent needs: docker, aws cli v2, python3, git. Deploy agent (oan-ci-deploy): helm, kubectl.
 //  Credentials: AWS_ACCOUNT_ID (string), oan-dev-kubeconfig, oan-qa-kubeconfig (files),
 //               oan-helm-fork-token (usernamePassword).
@@ -155,6 +160,40 @@ pipeline {
           withCredentials([usernamePassword(credentialsId: 'oan-helm-fork-token', usernameVariable: 'GH_USER', passwordVariable: 'GH_TOKEN')]) {
             sh 'python3 ci/package_chart.py publish'
           }
+        }
+      }
+    }
+
+    // main equals staging, so its image and chart exist already: they only get the -rc version. Merging the
+    // pull request approves the release; an operator then runs oan-helm's
+    // environments/ati/install/campaigns.sh.
+    stage('Release candidate chart') {
+      when { branch 'main' }
+      steps {
+        script {
+          env.IMMUTABLE_TAG  = sh(returnStdout: true, script: 'python3 ci/package_chart.py version').trim()
+          env.IMAGE_TAG      = env.IMMUTABLE_TAG
+          env.SOURCE_COMMIT  = sh(returnStdout: true, script: 'git rev-parse --verify HEAD').trim()
+          env.COMMIT_SUBJECT = sh(returnStdout: true, script: 'git log -1 --pretty=%s').trim()
+          // The workspace holds main only; promote needs the staging and develop commits the chart index names.
+          withCredentials([gitUsernamePassword(credentialsId: scm.userRemoteConfigs[0].credentialsId, gitToolName: 'Default')]) {
+            sh 'git fetch --quiet --no-tags origin +refs/heads/staging:refs/remotes/origin/staging +refs/heads/develop:refs/remotes/origin/develop'
+          }
+        }
+        withCredentials([string(credentialsId: 'AWS_ACCOUNT_ID', variable: 'AWS_ACCOUNT_ID')]) {
+          sh 'IMAGE_REPOSITORY="${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/${ECR_REPO}" python3 ci/package_chart.py promote'
+        }
+        withCredentials([usernamePassword(credentialsId: 'oan-helm-fork-token', usernameVariable: 'GH_USER', passwordVariable: 'GH_TOKEN')]) {
+          sh 'python3 ci/package_chart.py publish'
+        }
+      }
+    }
+
+    stage('UAT release PR (oan-helm)') {
+      when { branch 'main' }
+      steps {
+        withCredentials([usernamePassword(credentialsId: 'oan-helm-fork-token', usernameVariable: 'GH_USER', passwordVariable: 'GH_TOKEN')]) {
+          sh 'python3 ci/package_chart.py release-uat'
         }
       }
     }

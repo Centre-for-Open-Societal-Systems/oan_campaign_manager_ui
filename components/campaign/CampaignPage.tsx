@@ -264,6 +264,11 @@ export function CampaignPage({ name, canCreate, isApprover }: { name: string | n
     }
   }
 
+  async function recount() {
+    await act("/recount")
+    window.setTimeout(() => void load().catch(() => {}), 6000)
+  }
+
   async function syncNow() {
     try {
       await api("/api/v1/campaign-areas/sync", { method: "POST", body: {} })
@@ -403,12 +408,14 @@ export function CampaignPage({ name, canCreate, isApprover }: { name: string | n
                     <option value="Region">{t("region")}</option>
                   </select>
                 </Field>
-                <Field label={t("region_filter")} hint={t("region_filter_hint")}>
-                  <select className={inputClass} value={areaRegion} onChange={e => { setAreaRegion(e.target.value); setAreaZone("") }}>
-                    <option value="">{t("all_regions")}</option>
-                    {regions.map(a => <option key={a.code} value={a.code}>{a.name}</option>)}
-                  </select>
-                </Field>
+                {form.target_level !== "Region" && (
+                  <Field label={t("region_filter")} hint={t("region_filter_hint")}>
+                    <select className={inputClass} value={areaRegion} onChange={e => { setAreaRegion(e.target.value); setAreaZone("") }}>
+                      <option value="">{t("all_regions")}</option>
+                      {regions.map(a => <option key={a.code} value={a.code}>{a.name}</option>)}
+                    </select>
+                  </Field>
+                )}
                 {form.target_level === "Woreda" && (
                   <Field label={t("zone")}>
                     <select className={inputClass} value={areaZone} onChange={e => setAreaZone(e.target.value)}>
@@ -435,7 +442,12 @@ export function CampaignPage({ name, canCreate, isApprover }: { name: string | n
             <Card title={t("wave_plan")}>
               <table className="w-full text-sm">
                 <thead className="text-left text-xs text-muted-foreground">
-                  <tr><th className="py-2" /><th className="py-2">{t("areas")}</th><th className="py-2">{t("zone")}</th><th className="py-2">{t("region")}</th><th className="py-2">{t("estimated_people")}</th><th className="py-2">{t("state")}</th></tr>
+                  <tr><th className="py-2" /><th className="py-2">{t("areas")}</th><th className="py-2">{t("zone")}</th><th className="py-2">{t("region")}</th><th className="py-2">
+                      {t("estimated_people")}
+                      {detail.actions.can_recount && (
+                        <button type="button" disabled={busy} onClick={() => void recount()} aria-label={t("recount_people")} title={t("recount_people")} className="ml-1 inline-flex align-middle text-primary-text"><RefreshCw size={12} aria-hidden /></button>
+                      )}
+                    </th><th className="py-2">{t("state")}</th></tr>
                 </thead>
                 <tbody>
                   {detail.plan.map((p, i) => (

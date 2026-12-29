@@ -107,7 +107,8 @@ export type CampaignDetail = {
     | "can_cancel"
     | "can_delete"
     | "can_duplicate"
-    | "can_reorder",
+    | "can_reorder"
+    | "can_recount",
     boolean
   >
   modified: string

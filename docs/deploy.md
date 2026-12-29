@@ -6,7 +6,8 @@ namespace `campaigns`) as its own release `campaigns-ui`: one Deployment of the 
 
 | Piece | Where |
 |---|---|
-| Image build and deploy | `Jenkinsfile`, `ci/deploy-helm.sh` (`main` → dev, `staging` → staging) |
+| Image build and deploy | `Jenkinsfile`, `ci/deploy-helm.sh` (`develop` → dev, `staging` → staging) |
+| UAT release | `main`: publishes the `-rc` chart, and `ci/package_chart.py release-uat` opens the version pull request in oan-helm; an operator runs oan-helm's `environments/ati/install/campaigns.sh` |
 | Chart | `helm/oan-campaigns-ui` |
 | Values per environment | `helm/environments/<env>/oan-campaigns-ui.yaml` |
 
@@ -29,6 +30,25 @@ namespace `campaigns`) as its own release `campaigns-ui`: one Deployment of the 
      same Frappe roles, so the backend accepts the forwarded token with the right roles. This is
      not configured by either chart yet; set it up with the platform team.
 5. **Jenkins**: a multibranch pipeline with the credentials the `Jenkinsfile` header lists.
+
+## UAT (ATI oan-cluster)
+
+UAT runs release candidates, `<version>-rc.<build>`: the image and chart tested on staging, renamed by the
+`main` build. Nothing is rebuilt.
+
+1. Merge `staging` into `main` with a merge commit and no other change. Jenkins publishes the `-rc` chart to
+   `repository/staging/` of oan-helm and opens a pull request there that sets
+   `environments/ati/oan-campaigns-ui.chart` to it.
+2. Merge that pull request. It approves the version; nothing is deployed yet.
+3. From an up-to-date `main` of oan-helm, with `KUBECONFIG` set to the UAT cluster:
+   `ONLY=campaigns-ui DRY=1 environments/ati/install/campaigns.sh`, then the same without `DRY=1`. It uses
+   `helm/environments/uat/oan-campaigns-ui.yaml` of the released commit.
+
+Before the first install, namespace `campaigns` needs Secret `ecr-creds` and the backend, and
+`campaigns-oan.ati.gov.et` needs a DNS record and a route to APISIX in `ati-platform`.
+
+Roll back with `helm rollback campaigns-ui <revision> -n campaigns`, then set the release file in oan-helm
+back to that version.
 
 ## Known limits
 
